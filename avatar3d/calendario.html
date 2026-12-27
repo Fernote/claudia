@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calendario de Claudia</title>
+<!-- 19-11 (idea 20, "_antes_semana_calendario_20261119"): calendario del PC, como Google Calendar, en una ventana propia
+     de Claudia (main.js abrirCalendarioPc, como el recuadro de historial). Datos = los MISMOS que GET /calendario de la app
+     del celular: main.js corre "venv\Scripts\python.exe semana.py calendario DESDE HASTA" (local, sin red propia, 0
+     tokens). Vistas Día / Semana (por defecto) / Mes, Hoy, ‹ ›, mini calendario, filtros por tipo y proyecto, línea de
+     la hora actual, clic = detalle (marcar hecha, enlaces), arrastrar SOLO tareas sugeridas por Claudia a otro día (los
+     eventos del Google Calendar son de solo lectura). Esc o × = cerrar; 📌 = siempre encima o no. -->
+<style>
+  :root { --fondo: #0e1a1f; --fondo2: #13262c; --tarjeta: #172e35; --linea: #24444c; --linea2: #1b343b;
+          --texto: #e6f6f4; --suave: #8fb8b4; --gris: #6f8f8b; --acento: #39c5bb; --rojo: #e5484d; --ambar: #f0b429;
+          --reu: #4f7fe0; --hora: 46px; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+               font: 13px/1.4 "Segoe UI", "Yu Gothic UI", system-ui, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; border: 1px solid var(--acento); border-radius: 8px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  /* barra de arriba */
+  #cabeza { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; background: var(--fondo2);
+            border-bottom: 1px solid var(--linea); -webkit-app-region: drag; user-select: none; flex: none; }
+  #cabeza > * { -webkit-app-region: no-drag; }
+  #cabeza .logo { -webkit-app-region: drag; font-weight: 700; color: var(--acento); font-size: 15px; white-space: nowrap; }
+  .bt { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 4px 14px; color: var(--texto); }
+  .bt:hover { border-color: var(--acento); }
+  .ic { background: none; border: 0; width: 30px; height: 30px; border-radius: 50%; color: var(--suave); font-size: 17px; padding: 0; }
+  .ic:hover { background: var(--tarjeta); color: #fff; }
+  #rotulo { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1;
+            -webkit-app-region: drag; }
+  .vistas { display: flex; border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; flex: none; }
+  .vistas button { background: none; border: 0; padding: 4px 13px; color: var(--suave); }
+  .vistas button.activo { background: var(--acento); color: #06201d; font-weight: 600; }
+  #fijar.si { color: var(--acento); }
+  #cargando { width: 16px; height: 16px; border: 2px solid var(--linea); border-top-color: var(--acento); border-radius: 50%;
+              animation: gira 0.8s linear infinite; visibility: hidden; flex: none; }
+  #cargando.si { visibility: visible; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  /* cuerpo */
+  #cuerpo { flex: 1; display: flex; min-height: 0; }
+  #lado { width: 222px; flex: none; padding: 10px 12px; overflow-y: auto; border-right: 1px solid var(--linea2); user-select: none; }
+  @media (max-width: 760px) { #lado { display: none; } }
+  #principal { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  #aviso { display: none; background: rgba(240, 180, 41, .1); color: var(--ambar); border-bottom: 1px solid rgba(240, 180, 41, .35);
+           padding: 5px 12px; font-size: 12px; flex: none; }
+  #aviso.si { display: block; }
+  /* mini calendario */
+  .mini-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-weight: 600; }
+  .mini-cab .ic { width: 24px; height: 24px; font-size: 14px; }
+  .mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; text-align: center; font-size: 11px; }
+  .mini .dn { color: var(--gris); font-weight: 600; padding: 2px 0; }
+  .mini button { background: none; border: 0; border-radius: 50%; height: 24px; width: 24px; margin: 0 auto; padding: 0; font-size: 11px; color: var(--texto); }
+  .mini button.fuera { color: var(--gris); }
+  .mini button.rango { background: var(--linea2); border-radius: 6px; width: 100%; }
+  .mini button.hoy { background: var(--acento); color: #06201d; font-weight: 700; border-radius: 50%; width: 24px; }
+  .mini button:hover { outline: 1px solid var(--acento); }
+  .mini button.marca::after { content: ''; display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--ambar); margin: -4px auto 0; }
+  h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 16px 0 6px; }
+  .fil { display: flex; align-items: center; gap: 8px; padding: 3px 2px; cursor: pointer; border-radius: 6px; font-size: 12.5px; }
+  .fil:hover { background: var(--tarjeta); }
+  .fil input { display: none; }
+  .fil .cj { width: 15px; height: 15px; border-radius: 4px; border: 2px solid var(--c); flex: none; display: grid; place-items: center; font-size: 10px; color: #06201d; }
+  .fil input:checked + .cj { background: var(--c); }
+  .fil input:checked + .cj::after { content: '✓'; font-weight: 800; }
+  .fil span.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 20-11: proyectos de su Slack (todos, con próxima entrega o "sin fechas conocidas"); los que no están en su Slack, atenuados */
+  .fil .tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .fil small { color: var(--gris); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fil small.ir { color: var(--suave); text-decoration: underline dotted; cursor: pointer; }
+  .fil small.ir:hover { color: var(--acento); }
+  .fil.sinf small { color: var(--ambar); opacity: .8; }
+  .fil.otro { opacity: .5; }
+  .fil.otro:hover { opacity: .85; }
+  .subh { font-size: 10.5px; color: var(--gris); margin: 8px 2px 2px; }
+  .ev.reu .pj { display: block; font-size: 10px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev.reu.cp { border-left: 4px solid var(--c); }
+  /* 21-11: reuniones sin proyecto (Interna, Organismo, Sin proyecto, Ausencia): color neutro */
+  .ev.reu.gr { background: #5d6b7a; border-left: 4px solid #a9b4c0; }
+  .ev.reu.gr.aus { background: #6b5d5d; border-left-color: #c9a0a0; opacity: .85; }
+  #f-proy .otra { display: flex; justify-content: space-between; font-size: 12px; color: var(--gris); padding: 2px 4px 2px 22px; }
+  #det .pers .ya { color: var(--acento); }
+  .ev.reu.cp.imp { box-shadow: inset 0 2px 0 var(--ambar), 0 1px 2px rgba(0, 0, 0, .35); }
+  .res { font-size: 12px; color: var(--suave); line-height: 1.6; }
+  .res b { color: var(--texto); }
+  /* rejilla semana/día */
+  #vista { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cabdias { display: flex; flex: none; border-bottom: 1px solid var(--linea2); padding-right: 10px; }
+  .cabdias .gut { width: 54px; flex: none; font-size: 10px; color: var(--gris); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+  .cabdias .cd { flex: 1; min-width: 0; text-align: center; padding: 6px 2px 4px; border-left: 1px solid var(--linea2); }
+  .cd .dnom { font-size: 11px; color: var(--suave); text-transform: uppercase; font-weight: 600; }
+  .cd .dnum { font-size: 22px; width: 38px; height: 38px; line-height: 38px; margin: 0 auto; border-radius: 50%; cursor: pointer; }
+  .cd .dnum:hover { background: var(--tarjeta); }
+  .cd.hoy .dnom { color: var(--acento); }
+  .cd.hoy .dnum { background: var(--acento); color: #06201d; font-weight: 700; }
+  .cd.fer .dnom::after { content: ' · feriado'; color: #ff8fc7; text-transform: none; }
+  .todoeldia { display: flex; flex: none; border-bottom: 1px solid var(--linea); padding-right: 10px; max-height: 128px; overflow-y: auto; }
+  .todoeldia .gut { width: 54px; flex: none; font-size: 10px; color: var(--gris); text-align: right; padding: 4px 6px 0 0; }
+  .todoeldia .ct { flex: 1; min-width: 0; border-left: 1px solid var(--linea2); padding: 2px; min-height: 24px; }
+  .chip { display: block; border-radius: 5px; padding: 1px 6px; margin: 2px 0; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .chip.ent { background: var(--c); color: #0b1416; font-weight: 600; }
+  .chip.ent.u-alta, .chip.ent.u-vencida { box-shadow: inset 3px 0 0 var(--rojo); }
+  .chip.td { background: #3b2f4a; color: #e8d9ff; }
+  .chip.pen { border: 1px dashed var(--ambar); color: var(--ambar); background: rgba(240, 180, 41, .07); }
+  .chip.tar { border: 1px dashed var(--c); color: var(--c); background: rgba(255, 255, 255, .03); }
+  .chip.hecha { opacity: .5; text-decoration: line-through; }
+  .chip.reu::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--reu); margin-right: 5px; vertical-align: 1px; }
+  .chip:hover { filter: brightness(1.15); }
+  .scroll { flex: 1; overflow-y: auto; position: relative; }
+  .scroll::-webkit-scrollbar, #lado::-webkit-scrollbar, .todoeldia::-webkit-scrollbar { width: 10px; }
+  .scroll::-webkit-scrollbar-thumb, #lado::-webkit-scrollbar-thumb, .todoeldia::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 5px; }
+  .rej { display: flex; position: relative; }
+  .horas { width: 54px; flex: none; position: relative; }
+  .horas div { height: var(--hora); font-size: 10px; color: var(--gris); text-align: right; padding-right: 8px; transform: translateY(-7px); }
+  .col { flex: 1; min-width: 0; position: relative; border-left: 1px solid var(--linea2); }
+  .col .lin { height: var(--hora); border-top: 1px solid var(--linea2); }
+  .col.finde { background: rgba(255, 255, 255, .012); }
+  .col.fer { background: rgba(225, 40, 133, .04); }
+  .col.sobre { background: rgba(57, 197, 187, .08); }
+  .laboral { position: absolute; left: 0; right: 0; background: rgba(57, 197, 187, .035); pointer-events: none; }
+  .ev { position: absolute; left: 2px; right: 3px; border-radius: 6px; padding: 2px 6px; font-size: 11.5px; overflow: hidden; cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .35); line-height: 1.3; }
+  .ev .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .ev .h { opacity: .85; font-size: 10.5px; white-space: nowrap; }
+  .ev.reu { background: var(--reu); color: #fff; border-left: 3px solid #9bbcff; }
+  .ev.reu.imp { border-left-color: var(--ambar); }
+  .ev.tar { background: color-mix(in srgb, var(--c) 22%, var(--fondo)); color: var(--texto); border: 1px dashed var(--c); border-left: 4px solid var(--c); }
+  .ev.tar .t::before { content: '○ '; color: var(--c); }
+  .ev.tar.hecha { opacity: .5; }
+  .ev.tar.hecha .t { text-decoration: line-through; }
+  .ev.tar.hecha .t::before { content: '✓ '; }
+  .ev.tar[draggable="true"] { cursor: grab; }
+  /* 19-11 tarde: sugerencias compactas (bloque chico de 30 min, sin la segunda línea) */
+  .ev.tar.chica { padding: 1px 5px; font-size: 10.5px; opacity: .92; }
+  .ev.tar.chica .t { font-weight: 500; }
+  .ev.tar .np { font-size: 9.5px; opacity: .8; margin-left: 3px; }
+  #b-sug { white-space: nowrap; font-size: 12px; padding: 3px 11px; }
+  #b-sug.no { opacity: .55; border-style: dashed; }
+  #det .grp { margin: 8px 0 2px; font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  #det .grp::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--c, var(--ambar)); flex: none; }
+  #det .grp small { color: var(--suave); font-weight: 400; }
+  /* 20-11: equipo de cada proyecto (rol en ese proyecto, qué pedirle) */
+  .fil .eq { margin-left: auto; flex: none; font-size: 10.5px; color: var(--suave); border: 1px solid var(--linea); border-radius: 9px; padding: 0 6px; cursor: pointer; background: transparent; }
+  .fil .eq:hover { color: var(--acento); border-color: var(--acento); }
+  #det .pers { padding: 5px 0; border-bottom: 1px solid var(--linea2); font-size: 12.5px; }
+  #det .pers b { font-weight: 600; }
+  #det .pers .rl { color: var(--acento); margin-left: 4px; }
+  #det .pers .rl.pc { color: var(--ambar); font-style: italic; }
+  #det .pers small { display: block; color: var(--gris); font-size: 11px; margin-top: 1px; overflow-wrap: anywhere; }
+  #det .pers .pp { color: var(--ambar); }
+  .ev:hover { filter: brightness(1.12); z-index: 3; }
+  .ahora { position: absolute; left: -5px; right: 0; height: 2px; background: #ea4335; z-index: 4; pointer-events: none; }
+  .ahora::before { content: ''; position: absolute; left: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ea4335; }
+  /* mes */
+  .mes { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: auto repeat(6, 1fr); min-height: 0; }
+  .mes .mdn { text-align: center; font-size: 11px; color: var(--suave); font-weight: 600; padding: 4px 0; border-bottom: 1px solid var(--linea2); text-transform: uppercase; }
+  .mes .mc { border-right: 1px solid var(--linea2); border-bottom: 1px solid var(--linea2); padding: 2px 4px; min-width: 0; overflow: hidden; }
+  .mes .mc.fuera { background: rgba(0, 0, 0, .18); }
+  .mes .mc.fuera .mn { color: var(--gris); }
+  .mes .mc.sobre { background: rgba(57, 197, 187, .1); }
+  .mes .mn { text-align: center; font-size: 12px; margin: 2px auto; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; cursor: pointer; }
+  .mes .mc.hoy .mn { background: var(--acento); color: #06201d; font-weight: 700; }
+  .mes .mc.fer .mn { color: #ff8fc7; }
+  .mas { font-size: 11px; color: var(--suave); padding: 0 6px; cursor: pointer; }
+  .mas:hover { color: #fff; }
+  /* detalle */
+  #det { position: absolute; top: 12px; right: 12px; width: 340px; max-height: calc(100% - 24px); overflow-y: auto; background: var(--tarjeta);
+         border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .55); display: none; z-index: 20; }
+  #det.si { display: block; }
+  #det .tipo { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); display: flex; justify-content: space-between; align-items: center; }
+  #det h3 { margin: 4px 0 6px; font-size: 17px; overflow-wrap: anywhere; }
+  #det .pr { display: flex; align-items: center; gap: 8px; color: var(--suave); margin-bottom: 8px; }
+  #det .pr::before { content: ''; width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
+  #det .fila { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--linea2); font-size: 12.5px; }
+  #det .fila span { color: var(--suave); width: 96px; flex: none; }
+  #det .fila b { font-weight: 500; overflow-wrap: anywhere; }
+  #det .sub { font-size: 11px; text-transform: uppercase; color: var(--suave); margin: 12px 0 4px; letter-spacing: .05em; }
+  #det .tl { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 12.5px; }
+  #det .tl input, #det .acc input { accent-color: var(--acento); margin-top: 2px; }
+  #det .tl.hecha span { text-decoration: line-through; opacity: .55; }
+  #det a { display: block; color: var(--acento); text-decoration: none; padding: 3px 0; font-size: 12.5px; overflow-wrap: anywhere; cursor: pointer; }
+  #det a:hover { text-decoration: underline; }
+  #det .acc { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  #det .nota { font-size: 11.5px; color: var(--gris); margin-top: 8px; }
+  /* 20-11: resumen de la reunión ("de qué se va a hablar") */
+  #det.ancho { width: 400px; }
+  #det .rz { margin-top: 10px; border-top: 1px solid var(--linea); padding-top: 6px; }
+  #det .rz .sub:first-child { margin-top: 4px; color: var(--acento); }
+  #det .sub2 { font-size: 11px; color: var(--suave); margin: 6px 0 2px; font-weight: 600; }
+  #det .li { font-size: 12.5px; padding: 3px 0 3px 12px; position: relative; overflow-wrap: anywhere; }
+  #det .li::before { content: '•'; position: absolute; left: 1px; color: var(--suave); }
+  #det .li small, #det .as small { color: var(--suave); }
+  #det .desc { font-size: 12.5px; white-space: pre-line; background: var(--fondo2); border-radius: 8px; padding: 6px 9px; overflow-wrap: anywhere; }
+  #det .as { font-size: 12px; padding: 2px 0; }
+  #det .vaciort { color: var(--suave); font-size: 12.5px; padding: 6px 0; }
+  #det details summary { cursor: pointer; font-size: 11px; text-transform: uppercase; color: var(--suave); margin: 12px 0 4px; letter-spacing: .05em; }
+  #det .cargando-rz { color: var(--suave); font-size: 12.5px; padding: 8px 0; display: flex; gap: 8px; align-items: center; }
+  #det .cargando-rz::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--linea); border-top-color: var(--acento); border-radius: 50%; animation: gira .8s linear infinite; }
+  .bt.pri { background: var(--acento); color: #06201d; border-color: var(--acento); font-weight: 600; }
+  input[type="date"] { background: var(--fondo2); border: 1px solid var(--linea); color: var(--texto); border-radius: 8px; padding: 3px 6px; font: inherit; }
+  #toast { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #0b1416; border: 1px solid var(--acento);
+           color: var(--texto); padding: 7px 14px; border-radius: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 30; }
+  #toast.si { opacity: 1; }
+  .vacio { margin: auto; color: var(--suave); text-align: center; padding: 30px; }
+  /* 21-11: consola "Pregúntale a Claudia" (columna a la derecha: achica el calendario, no lo tapa) */
+  #b-consola { white-space: nowrap; font-size: 12px; padding: 3px 11px; }
+  #b-consola.si { background: var(--acento); color: #06201d; border-color: var(--acento); font-weight: 600; }
+  #consola { width: 330px; flex: none; display: flex; flex-direction: column; border-left: 1px solid var(--linea); background: var(--fondo2); min-height: 0; }
+  #consola[hidden] { display: none; }
+  @media (max-width: 760px) { #cabeza .logo, #b-consola .txt { display: none; } #cabeza { gap: 5px; } .vistas button { padding: 4px 9px; } #b-sug { font-size: 11px; padding: 3px 8px; } }
+  @media (max-width: 1020px) { body.con-consola #lado { display: none; } #consola { width: 300px; } }
+  @media (max-width: 680px) { #consola { position: absolute; top: 47px; right: 0; bottom: 0; left: 0; width: auto; z-index: 25; border-left: 0; } }
+  .cs-cab { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--linea2); flex: none; }
+  .cs-cab b { flex: 1; color: var(--acento); font-size: 13.5px; }
+  .cs-cab .ic { width: 26px; height: 26px; font-size: 14px; }
+  #cs-msgs { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  #cs-msgs::-webkit-scrollbar { width: 8px; }
+  #cs-msgs::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 4px; }
+  .cs-m { max-width: 92%; padding: 6px 10px; border-radius: 12px; white-space: pre-line; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.45; }
+  .cs-m.tu { align-self: flex-end; background: color-mix(in srgb, var(--acento) 24%, var(--tarjeta)); border-bottom-right-radius: 4px; }
+  .cs-m.miku { align-self: flex-start; background: var(--tarjeta); border: 1px solid var(--linea); border-bottom-left-radius: 4px; }
+  .cs-m.err { align-self: flex-start; background: rgba(229, 72, 77, .1); border: 1px solid rgba(229, 72, 77, .4); color: #ffb4b6; }
+  .cs-m .meta { display: block; margin-top: 4px; font-size: 10.5px; color: var(--gris); white-space: normal; }
+  .cs-m a { display: block; color: var(--acento); cursor: pointer; font-size: 12px; margin-top: 3px; white-space: normal; }
+  .cs-m a:hover { text-decoration: underline; }
+  .cs-m.pensando { color: var(--suave); display: flex; gap: 8px; align-items: center; }
+  .cs-m.pensando::before { content: ''; width: 11px; height: 11px; border: 2px solid var(--linea); border-top-color: var(--acento); border-radius: 50%; animation: gira .8s linear infinite; flex: none; }
+  .cs-intro { color: var(--suave); font-size: 12px; line-height: 1.5; }
+  .cs-ej { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .cs-ej button { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 2px 9px; font-size: 11.5px; color: var(--texto); }
+  .cs-ej button:hover { border-color: var(--acento); }
+  #cs-sel { display: none; margin: 0 12px 6px; font-size: 11.5px; color: var(--suave); background: var(--tarjeta); border-radius: 8px; padding: 4px 8px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  #cs-sel.si { display: block; }
+  #cs-form { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--linea2); flex: none; align-items: flex-end; }
+  #cs-txt { flex: 1; min-width: 0; resize: none; background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; color: var(--texto);
+            font: inherit; font-size: 12.5px; padding: 6px 9px; max-height: 120px; }
+  #cs-txt:focus { outline: none; border-color: var(--acento); }
+  #cs-env { padding: 5px 12px; border-radius: 10px; }
+  #cs-env:disabled { opacity: .5; cursor: default; }
+  .cs-pie { font-size: 10.5px; color: var(--gris); padding: 0 12px 8px; flex: none; }
+</style>
+</head>
+<body>
+<div id="cabeza">
+  <span class="logo">📅 Calendario</span>
+  <button class="bt" id="b-hoy" title="Ir a hoy (T)">Hoy</button>
+  <button class="ic" id="b-ant" title="Anterior (←)">‹</button>
+  <button class="ic" id="b-sig" title="Siguiente (→)">›</button>
+  <div id="rotulo"></div>
+  <div id="cargando"></div>
+  <div class="vistas">
+    <button data-v="dia" title="Día (D)">Día</button><button data-v="semana" title="Semana (S)">Semana</button><button data-v="mes" title="Mes (M)">Mes</button>
+  </div>
+  <button class="bt" id="b-sug" title="Mostrar u ocultar las tareas que sugiere Claudia (las reuniones y entregas siempre se ven)">✨ Sugerencias de Claudia</button>
+  <button class="bt" id="b-consola" title="Preguntarle a Claudia sobre tu agenda (C)">💬<span class="txt"> Pregúntale</span></button>
+  <button class="ic" id="b-rec" title="Actualizar">↻</button>
+  <button class="ic" id="fijar" title="Siempre encima">📌</button>
+  <button class="ic" id="cerrar" title="Cerrar (Esc)">✕</button>
+</div>
+<div id="cuerpo">
+  <aside id="lado">
+    <div class="mini-cab"><button class="ic" id="m-ant">‹</button><span id="m-tit"></span><button class="ic" id="m-sig">›</button></div>
+    <div class="mini" id="mini"></div>
+    <h4>Mostrar</h4>
+    <div id="f-tipos"></div>
+    <h4>Proyectos</h4>
+    <div id="f-proy"><div class="res">—</div></div>
+    <h4>Resumen</h4>
+    <div class="res" id="resumen">—</div>
+  </aside>
+  <main id="principal">
+    <div id="aviso"></div>
+    <div id="vista"><div class="vacio">Cargando…</div></div>
+    <div id="det"></div>
+    <div id="toast"></div>
+  </main>
+  <aside id="consola" hidden>
+    <div class="cs-cab"><b>💬 Pregúntale a Claudia</b>
+      <button class="ic" id="cs-limpiar" title="Borrar esta conversación">🗑</button>
+      <button class="ic" id="cs-cerrar" title="Cerrar la consola">✕</button></div>
+    <div id="cs-msgs"></div>
+    <div id="cs-sel"></div>
+    <form id="cs-form" autocomplete="off">
+      <textarea id="cs-txt" rows="2" maxlength="500" placeholder="Ej: ¿qué tengo libre el jueves?"></textarea>
+      <button class="bt pri" id="cs-env" type="submit" title="Enviar (Enter)">Enviar</button>
+    </form>
+    <div class="cs-pie">Entregas, días libres y "¿qué tengo el jueves?" se contestan sin gastar; lo demás, con Claude (solo consulta).</div>
+  </aside>
+</div>
+<script src="./traduccion.js"></script>
+<script>
+'use strict';
+const T = (typeof window.t === 'function') ? window.t : (s => s);
+const C = window.calMiku;
+const COLORES = ['#e8618c', '#39c5bb', '#f2b84b', '#7aa2f7', '#b48ead', '#8fc97a', '#f28b54', '#5fb3d9'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'].map(T);
+const DCORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map(T);
+const DLARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'].map(T);
+const TIPOS = [['reunion', 'Reuniones (Google Calendar)', '#4f7fe0'], ['entrega', 'Entregas', '#e8618c'],
+  ['tarea', 'Sugerencias de Claudia', '#39c5bb'], ['pendiente', 'Pedir / esperar de otros', '#f0b429']]
+  .map(([k, nom, c]) => [k, T(nom), c]);
+const HORA_PX = 46;
+const $ = s => document.querySelector(s);
+function ls(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+function lsPut(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function deIso(s) { const p = String(s || '').split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); }
+function mas(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function lunes(d) { return mas(d, -((d.getDay() + 6) % 7)); }
+function hoyD() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function color(i) { return COLORES[(Number(i) >= 0 ? Number(i) : 1) % COLORES.length]; }
+function minDe(hhmm) { const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+
+let vista = ls('cal_vista', 'semana');
+if (!['dia', 'semana', 'mes'].includes(vista)) vista = 'semana';
+let ref = hoyD(), mini = new Date(ref.getFullYear(), ref.getMonth(), 1);
+let datos = null, clave = '', pidiendo = 0, abierto = null;
+const cache = {};
+const tiposOn = Object.assign({ reunion: true, entrega: true, tarea: true, pendiente: true }, ls('cal_tipos', {}));
+const proyOff = new Set(ls('cal_proy_off', []));
+const proyVistos = {};
+
+function rango() {
+  if (vista === 'mes') { const i = lunes(new Date(ref.getFullYear(), ref.getMonth(), 1)); return [iso(i), iso(mas(i, 41))]; }
+  const l = lunes(ref); return [iso(l), iso(mas(l, 6))];
+}
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('si'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('si'), 2600); }
+async function cargar(forzar) {
+  const [d, h] = rango();
+  const k = d + '_' + h;
+  if (!forzar && cache[k] && Date.now() - cache[k].t < 120000) { datos = cache[k].d; clave = k; pintar(); return; }
+  const yo = ++pidiendo;
+  $('#cargando').classList.add('si');
+  if (cache[k]) { datos = cache[k].d; clave = k; pintar(); }
+  let r = null;
+  try { r = C ? await C.pedir(d, h, !!forzar) : null; } catch (e) { r = { ok: false, error: String(e) }; }
+  if (yo !== pidiendo) return;
+  $('#cargando').classList.remove('si');
+  if (!r || !r.ok || !Array.isArray(r.dias)) {
+    aviso((r && r.error) || T('No pude leer el calendario.'));
+    if (!cache[k]) { datos = null; $('#vista').innerHTML = ''; $('#vista').appendChild(el('div', 'vacio', (r && r.error) || T('No pude leer el calendario.'))); }
+    return;
+  }
+  cache[k] = { d: r, t: Date.now() };
+  datos = r; clave = k;
+  pintar();
+}
+function aviso(t) { $('#aviso').textContent = t || ''; $('#aviso').classList.toggle('si', !!t); }
+function items(dd) {
+  const out = [];
+  (dd.reuniones || []).forEach(x => out.push(x));
+  (dd.entregas || []).forEach(x => out.push(x));
+  (dd.tareas || []).forEach(x => out.push(x));
+  (dd.pendientes || []).forEach(x => out.push(x));
+  (dd.todo_dia || []).forEach(x => out.push(x));
+  return out;
+}
+function visible(x) {
+  const t = x.tipo === 'todo_dia' ? 'reunion' : x.tipo;
+  if (tiposOn[t] === false) return false;
+  if (x.proyecto && proyOff.has(x.proyecto) && x.tipo !== 'reunion') return false;
+  return true;
+}
+function diaDe(f) { return (datos && datos.dias || []).find(x => x.fecha === f); }
+function todos() { const o = []; (datos && datos.dias || []).forEach(dd => items(dd).forEach(x => o.push(x))); return o; }
+
+// ------------------------------------------------------------------ pintar
+function pintar() {
+  if (!datos) return;
+  document.querySelectorAll('.vistas button').forEach(b => b.classList.toggle('activo', b.dataset.v === vista));
+  const [d, h] = rango(), a = deIso(d), b = deIso(h);
+  let rot;
+  if (vista === 'mes') rot = MESES[ref.getMonth()] + ' ' + ref.getFullYear();
+  else if (vista === 'dia') rot = DLARGO[ref.getDay()] + ' ' + ref.getDate() + T(' de ') + MESES[ref.getMonth()] + ' ' + ref.getFullYear();
+  else rot = a.getMonth() === b.getMonth() ? a.getDate() + ' – ' + b.getDate() + T(' de ') + MESES[b.getMonth()] + ' ' + b.getFullYear()
+    : a.getDate() + ' ' + MESES[a.getMonth()].slice(0, 3) + ' – ' + b.getDate() + ' ' + MESES[b.getMonth()].slice(0, 3) + ' ' + b.getFullYear();
+  $('#rotulo').textContent = rot.charAt(0).toUpperCase() + rot.slice(1);
+  aviso((datos.avisos || []).join(' '));
+  pintarLado();
+  const v = $('#vista');
+  v.innerHTML = '';
+  if (vista === 'mes') pintarMes(v); else pintarRejilla(v, vista === 'dia' ? [diaDe(iso(ref))].filter(Boolean) : datos.dias);
+  if (abierto && abierto.tipo === 'proyecto') {          // 20-11: panel del equipo de un proyecto
+    const p = (datos.proyectos || []).find(y => y && 'proy:' + y.proyecto === abierto.id);
+    if (p) detalle(xProyecto(p)); else cerrarDet();
+  } else if (abierto) { const x = todos().find(y => y.id === abierto.id); if (x) detalle(x); else cerrarDet(); }
+}
+function xProyecto(p) { return Object.assign({}, p, { tipo: 'proyecto', id: 'proy:' + p.proyecto, titulo: p.nombre || p.proyecto, proyecto: '' }); }
+function pintarLado() {
+  // mini calendario
+  $('#m-tit').textContent = MESES[mini.getMonth()].replace(/^./, c => c.toUpperCase()) + ' ' + mini.getFullYear();
+  const m = $('#mini'); m.innerHTML = '';
+  ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(x => m.appendChild(el('div', 'dn', x)));
+  const ini = lunes(mini), hoy = iso(hoyD()), [rd, rh] = rango();
+  const conAlgo = new Set((datos.dias || []).filter(dd => (dd.entregas || []).length).map(dd => dd.fecha));
+  for (let i = 0; i < 42; i++) {
+    const f = mas(ini, i), s = iso(f);
+    const bt = el('button', (f.getMonth() !== mini.getMonth() ? 'fuera ' : '') + (s >= rd && s <= rh && vista !== 'mes' ? 'rango ' : '')
+      + (s === hoy ? 'hoy ' : '') + (conAlgo.has(s) ? 'marca' : ''), String(f.getDate()));
+    bt.title = DLARGO[f.getDay()] + ' ' + f.getDate() + T(' de ') + MESES[f.getMonth()];
+    bt.onclick = () => { ref = f; if (vista === 'mes') mini = new Date(f.getFullYear(), f.getMonth(), 1); cargar(false); };
+    m.appendChild(bt);
+  }
+  $('#b-sug').classList.toggle('no', tiposOn.tarea === false);       // 19-11 tarde: alternador de sugerencias
+  $('#b-sug').textContent = (tiposOn.tarea === false ? T('✨ Ver sugerencias de Claudia') : T('✨ Sugerencias de Claudia'));
+  // filtros por tipo
+  const ft = $('#f-tipos'); ft.innerHTML = '';
+  TIPOS.forEach(([k, nom, c]) => ft.appendChild(casilla(nom, c, tiposOn[k] !== false, si => { tiposOn[k] = si; lsPut('cal_tipos', tiposOn); pintar(); })));
+  // proyectos: 20-11 TODOS los de su Slack (datos.proyectos, con próxima entrega o "sin fechas conocidas") + los que
+  // aparecen en lo cargado; los que no están en su Slack van al final, atenuados
+  const vistosAhora = {};
+  todos().forEach(x => { if (x.proyecto && x.tipo !== 'reunion') proyVistos[x.proyecto] = vistosAhora[x.proyecto] = x.color; });
+  const fp = $('#f-proy'); fp.innerHTML = '';
+  const cambiar = p => si => { if (si) proyOff.delete(p); else proyOff.add(p); lsPut('cal_proy_off', Array.from(proyOff)); pintar(); };
+  const lista = Array.isArray(datos.proyectos) ? datos.proyectos.filter(p => p && p.proyecto) : [];
+  const enLista = new Set(lista.map(p => p.proyecto));
+  const sl = datos.slack || {};
+  const suyos = lista.filter(p => p.en_slack !== false), otros = lista.filter(p => p.en_slack === false);
+  Object.keys(vistosAhora).sort((p, q) => p.localeCompare(q, 'es')).filter(p => !enLista.has(p))
+    .forEach(p => otros.push({ proyecto: p, nombre: p, color: vistosAhora[p], suelto: true }));
+  if (sl.hay) fp.appendChild(el('div', 'subh', T('Tus proyectos en Slack (') + suyos.filter(p => p.en_slack).length + ')'));
+  if (!suyos.length && !otros.length) fp.appendChild(el('div', 'res', T('Sin proyectos en estas fechas.')));
+  const filaProy = (p, otro) => {
+    const l = casilla(p.nombre || p.proyecto, color(p.color), !proyOff.has(p.proyecto), cambiar(p.proyecto), p.nota || '');
+    if (otro && sl.hay && !p.suelto) l.classList.add('otro');
+    if (p.estado === 'sin_fechas') l.classList.add('sinf');
+    l.title = (p.nombre || p.proyecto) + (p.nombre && p.nombre !== p.proyecto ? ' (' + p.proyecto + ')' : '')
+      + (p.nota ? '\n' + p.nota : '') + ((p.canales || []).length ? '\nSlack: #' + p.canales.join(', #') : '')
+      + (p.proxima ? '\n' + p.proxima.entregable : '');
+    const sm = l.querySelector('small');
+    if (sm && p.proxima && (p.proxima.fecha < rd || p.proxima.fecha > rh)) {     // clic = ir a esa fecha
+      sm.classList.add('ir'); sm.title = 'Ir al ' + fechaL(p.proxima.fecha);
+      sm.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); ref = deIso(p.proxima.fecha); mini = new Date(ref.getFullYear(), ref.getMonth(), 1); cargar(false); };
+    }
+    if ((p.equipo || []).length) {                    // 20-11: 👥 = equipo de la empresa con su rol y a quién pedirle qué
+      const b = el('button', 'eq', '👥 ' + p.equipo.length);
+      const pc = (p.roles_por_confirmar || []).length;
+      b.title = 'Equipo del proyecto: ' + p.equipo.map(m => m.nombre + ' (' + (m.rol || 'rol por confirmar') + ')').join(', ')
+        + (pc ? '\n' + pc + ' con rol por confirmar' : '') + '\nClic: ver a quién pedirle qué';
+      b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); detalle(xProyecto(p)); };
+      l.appendChild(b);
+    }
+    fp.appendChild(l);
+  };
+  suyos.forEach(p => filaProy(p, false));
+  const fuera = otros.filter(p => !p.suelto), sueltos = otros.filter(p => p.suelto);
+  if (fuera.length) { if (sl.hay) fp.appendChild(el('div', 'subh', T('No están en tu Slack'))); fuera.forEach(p => filaProy(p, true)); }
+  if (sueltos.length) { if (suyos.length || fuera.length) fp.appendChild(el('div', 'subh', T('Otros en estas fechas'))); sueltos.forEach(p => filaProy(p, true)); }
+  if ((datos.otras_reuniones || []).length) {          // 21-11: reuniones que no son de un proyecto (también se ven)
+    fp.appendChild(el('div', 'subh', T('Otras reuniones en estas fechas')));
+    datos.otras_reuniones.forEach(g => { const d = el('div', 'otra'); d.appendChild(el('span', '', '○ ' + g.grupo)); d.appendChild(el('span', '', String(g.n))); fp.appendChild(d); });
+  }
+  if ((sl.canales_sin_proyecto || []).length)
+    fp.appendChild(el('div', 'subh', T('Canales de Slack sin proyecto conocido: #') + sl.canales_sin_proyecto.join(', #')));
+  // resumen
+  const r = datos.resumen || {}, res = $('#resumen'); res.innerHTML = '';
+  const lin = (b, t) => { const d = el('div'); d.appendChild(el('b', '', String(b))); d.appendChild(document.createTextNode(' ' + t)); res.appendChild(d); };
+  lin(r.reuniones || 0, T('reuniones')); lin(r.entregas || 0, T('entregas'));
+  lin(r.tareas || 0, T('tareas sugeridas') + (r.pasos && r.pasos > r.tareas ? ' (' + r.pasos + ' ' + T('pasos') + ')' : '') + (r.hechas ? ', ' + r.hechas + ' ' + T('hechas') : ''));
+  lin(r.pendientes || 0, T('cosas por pedir o esperar') + (r.personas ? ' (' + r.personas + (r.personas === 1 ? ' ' + T('persona)') : ' ' + T('personas)')) : ''));
+  const hs = datos.horas_semana_pasada;
+  if (hs && hs.trabajo_h && vista !== 'mes') lin(String(hs.trabajo_h).replace('.', ',') + ' h', T('la semana pasada') + ' (' + String(hs.extra_h).replace('.', ',') + ' extra)');
+  if (datos.fuente_tareas) res.appendChild(el('div', '', T('Tareas del informe ') + datos.fuente_tareas));
+  res.appendChild(el('div', '', T('Armado a las ') + String(datos.generado || '').slice(11, 16) + T(', sin gastar tokens.')));
+}
+function casilla(nombre, c, si, cambio, nota) {
+  const l = el('label', 'fil'); l.style.setProperty('--c', c);
+  const i = el('input'); i.type = 'checkbox'; i.checked = si; i.onchange = () => cambio(i.checked);
+  l.appendChild(i); l.appendChild(el('span', 'cj'));
+  if (nota) { const tx = el('span', 'tx'); tx.appendChild(el('span', 'n', nombre)); tx.appendChild(el('small', '', nota)); l.appendChild(tx); }
+  else l.appendChild(el('span', 'n', nombre));
+  l.title = nombre;
+  return l;
+}
+// 19-11 tarde: tareas unificadas (pasos adentro) y pendientes por persona (persona -> proyecto -> cosas)
+function pasosTxt(x) { const n = Number(x.pasos) || 0; return n > 1 ? ' · ' + (x.pasos_hechos ? x.pasos_hechos + '/' : '') + n + ' pasos' : ''; }
+function etiquetaPend(x) {
+  if (x.titulo) return x.titulo;
+  return (x.por_pedir ? 'Pedir a ' : 'Esperas de ') + (x.persona || 'alguien') + (x.texto ? ': ' + x.texto : '');
+}
+function chip(x) {
+  let cls = 'chip ', txt = '';
+  if (x.tipo === 'entrega') { cls += 'ent u-' + x.urgencia; txt = (x.proyecto_corto || x.proyecto) + ': ' + x.entregable; }
+  else if (x.tipo === 'todo_dia') { cls += 'td'; txt = x.titulo; }
+  else if (x.tipo === 'pendiente') { cls += 'pen' + (x.hecha ? ' hecha' : ''); txt = (x.por_pedir ? '📨 ' : '⏳ ') + etiquetaPend(x); }
+  else if (x.tipo === 'tarea') { cls += 'tar' + (x.hecha ? ' hecha' : ''); txt = (x.hecha ? '✓ ' : '○ ') + (x.proyecto_corto ? x.proyecto_corto + ' · ' : '') + String(x.texto || '').replace(/^Avanzar: /, '') + pasosTxt(x); }
+  else { cls += 'reu'; txt = (x.hora ? x.hora + ' ' : '') + x.titulo; }
+  const c = el('div', cls, txt);
+  c.style.setProperty('--c', color(x.color));
+  if (x.tipo === 'reunion' && !x.proyecto && x.grupo) c.style.setProperty('--c', '#a9b4c0');     // 21-11: sin proyecto = neutro
+  c.title = txt + (x.tipo === 'reunion' && x.proyecto ? '\nProyecto: ' + (x.proyecto_corto || x.proyecto)
+    : (x.tipo === 'reunion' && x.grupo ? '\n' + x.grupo : ''));
+  c.onclick = e => { e.stopPropagation(); detalle(x); };
+  if (x.tipo === 'tarea') arrastrable(c, x);
+  return c;
+}
+function arrastrable(e, x) {
+  e.draggable = true;
+  e.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', x.id); ev.dataTransfer.effectAllowed = 'move'; });
+}
+function soltable(e, fecha) {
+  e.addEventListener('dragover', ev => { ev.preventDefault(); e.classList.add('sobre'); });
+  e.addEventListener('dragleave', () => e.classList.remove('sobre'));
+  e.addEventListener('drop', ev => {
+    ev.preventDefault(); e.classList.remove('sobre');
+    const id = ev.dataTransfer.getData('text/plain');
+    if (/^t_[0-9a-f]{10}$/.test(id)) mover(id, fecha);
+  });
+}
+function pintarRejilla(v, dias) {
+  if (!dias.length) { v.appendChild(el('div', 'vacio', T('No tengo ese día cargado.'))); return; }
+  const hoy = iso(hoyD());
+  const lab = datos.laboral || { manana: ['09:00', '13:00'], tarde: ['14:00', '18:00'] };
+  // horas visibles: de 7 a 21, o más si hay reuniones fuera
+  let h0 = 7, h1 = 21;
+  dias.forEach(dd => (dd.reuniones || []).forEach(r => { const a = minDe(r.hora); if (a !== null) { h0 = Math.min(h0, Math.floor(a / 60)); h1 = Math.max(h1, Math.ceil((a + (r.min || 60)) / 60)); } }));
+  h1 = Math.min(24, h1);
+  // cabecera de días
+  const cab = el('div', 'cabdias');
+  cab.appendChild(el('div', 'gut', 'GMT-3'));
+  dias.forEach(dd => {
+    const f = deIso(dd.fecha);
+    const c = el('div', 'cd' + (dd.fecha === hoy ? ' hoy' : '') + (dd.feriado ? ' fer' : ''));
+    c.appendChild(el('div', 'dnom', DCORTO[f.getDay()]));
+    const n = el('div', 'dnum', String(f.getDate()));
+    n.title = T('Ver solo este día');
+    n.onclick = () => { ref = f; vista = 'dia'; lsPut('cal_vista', vista); cargar(false); };
+    c.appendChild(n);
+    cab.appendChild(c);
+  });
+  v.appendChild(cab);
+  // fila "todo el día": entregas, eventos de día completo, esperas y tareas sin hueco
+  const tdr = el('div', 'todoeldia');
+  tdr.appendChild(el('div', 'gut', T('todo el día')));
+  const cols = [], sinHueco = {};
+  dias.forEach(dd => { const c = el('div', 'ct'); soltable(c, dd.fecha); tdr.appendChild(c); cols.push(c); sinHueco[dd.fecha] = c; });
+  v.appendChild(tdr);
+  // rejilla de horas
+  const sc = el('div', 'scroll'), rej = el('div', 'rej');
+  const hs = el('div', 'horas');
+  for (let h = h0; h < h1; h++) hs.appendChild(el('div', '', h === h0 ? '' : String(h).padStart(2, '0') + ':00'));
+  rej.appendChild(hs);
+  const px = m => (m - h0 * 60) * HORA_PX / 60;
+  dias.forEach((dd, i) => {
+    const f = deIso(dd.fecha);
+    const col = el('div', 'col' + (f.getDay() % 6 === 0 ? ' finde' : '') + (dd.feriado ? ' fer' : ''));
+    for (let h = h0; h < h1; h++) col.appendChild(el('div', 'lin'));
+    if (dd.habil) [lab.manana, lab.tarde].forEach(bl => {
+      const a = minDe(bl[0]), b = minDe(bl[1]);
+      if (a === null || b === null) return;
+      const z = el('div', 'laboral'); z.style.top = px(a) + 'px'; z.style.height = (px(b) - px(a)) + 'px'; col.appendChild(z);
+    });
+    soltable(col, dd.fecha);
+    // chips de arriba
+    (dd.entregas || []).concat(dd.todo_dia || [], dd.pendientes || []).filter(visible).forEach(x => cols[i].appendChild(chip(x)));
+    // reuniones en su hora (carriles si se topan)
+    const reus = (dd.reuniones || []).filter(visible).map(r => ({ r, a: minDe(r.hora), b: (minDe(r.hora) || 0) + Math.max(15, r.min || 60) }))
+      .filter(o => o.a !== null).sort((p, q) => p.a - q.a || q.b - p.b);
+    const carriles = [];
+    reus.forEach(o => { let k = carriles.findIndex(fin => fin <= o.a); if (k < 0) { k = carriles.length; carriles.push(0); } carriles[k] = o.b; o.k = k; });
+    reus.forEach(o => { o.n = Math.max(1, ...reus.filter(p => p.a < o.b && p.b > o.a).map(p => p.k + 1)); });
+    reus.forEach(o => {
+      const e = el('div', 'ev reu' + (o.r.importante ? ' imp' : '') + (o.r.proyecto ? ' cp' : ''));
+      e.style.top = px(o.a) + 'px'; e.style.height = Math.max(18, px(o.b) - px(o.a) - 2) + 'px';
+      e.style.left = (2 + (o.k / o.n) * 96) + '%'; e.style.width = (96 / o.n - 1) + '%'; e.style.right = 'auto';
+      if (o.r.proyecto) e.style.setProperty('--c', color(o.r.color));          // 20-11: borde del color del proyecto
+      e.appendChild(el('span', 't', o.r.titulo));
+      e.appendChild(el('span', 'h', o.r.hora + (o.r.hora_fin ? ' – ' + o.r.hora_fin : '')));
+      if (o.r.proyecto && o.b - o.a >= 45) e.appendChild(el('span', 'pj', '● ' + (o.r.proyecto_corto || o.r.proyecto)));
+      else if (!o.r.proyecto && o.r.grupo && o.b - o.a >= 45) e.appendChild(el('span', 'pj', '○ ' + o.r.grupo));   // 21-11
+      if (!o.r.proyecto && o.r.grupo) e.classList.add('gr');
+      if (o.r.ausencia) e.classList.add('aus');
+      e.title = o.r.hora + ' ' + o.r.titulo + (o.r.proyecto ? '\nProyecto: ' + (o.r.proyecto_corto || o.r.proyecto)
+        + (o.r.en_slack === false ? ' (no está en tu Slack)' : '') : (o.r.grupo ? '\n' + o.r.grupo : ''));
+      e.onclick = ev => { ev.stopPropagation(); detalle(o.r); };
+      col.appendChild(e);
+    });
+    // tareas sugeridas (una por entrega y día): bloque CHICO de 30 min en el primer hueco libre de su bloque
+    // (mañana/tarde) sin reuniones; las reuniones de Google se ven tal cual
+    const ocupado = reus.map(o => [o.a, o.b]), TAR = 30;
+    (dd.tareas || []).filter(visible).forEach(t => {
+      const bl = t.bloque === 'tarde' ? lab.tarde : lab.manana, otro = t.bloque === 'tarde' ? lab.manana : lab.tarde;
+      let pos = null;
+      for (const rango of [bl, otro]) {
+        const a = minDe(rango[0]), b = minDe(rango[1]);
+        for (let s = a; s !== null && s + TAR <= b; s += 15) {
+          if (!ocupado.some(([p, q]) => s < q && s + TAR > p)) { pos = s; break; }
+        }
+        if (pos !== null) break;
+      }
+      if (pos === null) { cols[i].appendChild(chip(t)); return; }
+      ocupado.push([pos, pos + TAR]);
+      const e = el('div', 'ev tar chica' + (t.hecha ? ' hecha' : ''));
+      e.style.setProperty('--c', color(t.color));
+      e.style.top = px(pos) + 'px'; e.style.height = (px(pos + TAR) - px(pos) - 2) + 'px';
+      const tt = el('span', 't', (t.proyecto_corto ? t.proyecto_corto + ' · ' : '') + String(t.texto || '').replace(/^Avanzar: /, ''));
+      if (Number(t.pasos) > 1) tt.appendChild(el('span', 'np', '(' + (t.pasos_hechos ? t.pasos_hechos + '/' : '') + t.pasos + ')'));
+      e.appendChild(tt);
+      e.title = t.texto + pasosTxt(t) + '\n' + (t.proyecto || '') + (t.para && t.para !== 'solo tú' ? '\n' + t.para : '')
+        + (Array.isArray(t.subtareas) && t.subtareas.length > 1 ? '\n' + t.subtareas.map(s => (s.hecha ? '✓ ' : '○ ') + s.texto).join('\n') : '')
+        + '\n(sugerida por Claudia: arrástrala a otro día si quieres)';
+      e.onclick = ev => { ev.stopPropagation(); detalle(t); };
+      arrastrable(e, t);
+      col.appendChild(e);
+    });
+    if (dd.fecha === hoy) {
+      const ahora = new Date(), m = ahora.getHours() * 60 + ahora.getMinutes();
+      if (m >= h0 * 60 && m <= h1 * 60) { const l = el('div', 'ahora'); l.style.top = px(m) + 'px'; col.appendChild(l); }
+    }
+    rej.appendChild(col);
+  });
+  sc.appendChild(rej);
+  v.appendChild(sc);
+  // a la hora de empezar a trabajar (o a la hora actual si es hoy)
+  const ini = dias.some(dd => dd.fecha === hoy) ? Math.max(h0 * 60, new Date().getHours() * 60 - 90) : (minDe(lab.manana[0]) || 540) - 30;
+  sc.scrollTop = Math.max(0, px(ini));
+}
+function pintarMes(v) {
+  const g = el('div', 'mes'), hoy = iso(hoyD());
+  ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].forEach(x => g.appendChild(el('div', 'mdn', x)));
+  (datos.dias || []).forEach(dd => {
+    const f = deIso(dd.fecha);
+    const c = el('div', 'mc' + (f.getMonth() !== ref.getMonth() ? ' fuera' : '') + (dd.fecha === hoy ? ' hoy' : '') + (dd.feriado ? ' fer' : ''));
+    const n = el('div', 'mn', String(f.getDate()));
+    n.title = T('Ver este día');
+    n.onclick = () => { ref = f; vista = 'dia'; lsPut('cal_vista', vista); cargar(false); };
+    c.appendChild(n);
+    const lst = (dd.entregas || []).concat(dd.todo_dia || [], dd.reuniones || [], dd.tareas || [], dd.pendientes || []).filter(visible);
+    const caben = 4;
+    lst.slice(0, lst.length > caben ? caben - 1 : caben).forEach(x => c.appendChild(chip(x)));
+    if (lst.length > caben) {
+      const m = el('div', 'mas', (lst.length - caben + 1) + T(' más'));
+      m.onclick = () => { ref = f; vista = 'dia'; lsPut('cal_vista', vista); cargar(false); };
+      c.appendChild(m);
+    }
+    soltable(c, dd.fecha);
+    g.appendChild(c);
+  });
+  v.appendChild(g);
+}
+
+// ------------------------------------------------------------------ detalle
+function fila(caja, n, v) { if (!v) return; const f = el('div', 'fila'); f.appendChild(el('span', '', T(n))); f.appendChild(el('b', '', v)); caja.appendChild(f); }
+function fechaL(s) { const f = deIso(s); return DLARGO[f.getDay()] + ' ' + f.getDate() + T(' de ') + MESES[f.getMonth()]; }
+function detalle(x) {
+  abierto = x;
+  const c = $('#det');
+  // 20-11: al repintar el mismo detalle (cada minuto o al llegar el resumen) se conserva el scroll y lo desplegado
+  const mismo = c.classList.contains('si') && c.dataset.id === String(x.id);
+  const scr = mismo ? c.scrollTop : 0;
+  const despl = mismo ? Array.from(c.querySelectorAll('details[open] > summary')).map(s => s.textContent) : [];
+  c.innerHTML = '';
+  c.dataset.id = String(x.id);
+  c.classList.toggle('ancho', x.tipo === 'reunion');
+  const tipo = el('div', 'tipo');
+  tipo.appendChild(el('span', '', T({ entrega: 'Entrega', reunion: 'Reunión · Google Calendar (solo lectura)', tarea: 'Tarea sugerida por Claudia',
+    pendiente: x.por_pedir ? 'Información por pedir' : 'Esperas información', todo_dia: 'Evento de todo el día',
+    proyecto: 'Proyecto · equipo' }[x.tipo] || '')));
+  const cerrar = el('button', 'ic', '✕'); cerrar.onclick = cerrarDet; tipo.appendChild(cerrar);
+  c.appendChild(tipo);
+  c.appendChild(el('h3', '', x.entregable || x.titulo || x.texto || ''));
+  if (x.proyecto) { const p = el('div', 'pr', x.tipo === 'reunion' ? (x.proyecto_corto || x.proyecto) : x.proyecto); p.style.setProperty('--c', color(x.color)); c.appendChild(p); }
+  if (x.tipo === 'entrega') {
+    fila(c, 'Fecha', fechaL(x.fecha) + (x.hora ? ', ' + x.hora : ''));
+    fila(c, 'Cuándo', x.cuando);
+    fila(c, 'Qué pide', (x.pide || []).join(', '));
+    fila(c, 'De dónde sale', x.de_donde);
+    if (Array.isArray(x.agrupadas) && x.agrupadas.length > 1) {
+      c.appendChild(el('div', 'sub', 'Entregas de este día (' + x.agrupadas.length + ')'));
+      x.agrupadas.forEach(a => c.appendChild(el('div', 'tl', '• ' + a.entregable + (a.hora ? ' (' + a.hora + ')' : ''))));
+    }
+    fila(c, 'Nota', x.nota);
+    const ts = todos().filter(t => t.tipo === 'tarea' && t.entrega_id === x.id);
+    if (ts.length) {
+      c.appendChild(el('div', 'sub', T('Para adelantarla')));
+      ts.forEach(t => {
+        const l = el('label', 'tl' + (t.hecha ? ' hecha' : ''));
+        const i = el('input'); i.type = 'checkbox'; i.checked = !!t.hecha; i.onchange = () => marcar(t, i.checked);
+        l.appendChild(i); l.appendChild(el('span', '', t.texto + pasosTxt(t) + ' (' + DCORTO[deIso(t.fecha).getDay()] + ' ' + deIso(t.fecha).getDate() + (t.para !== 'solo tú' ? ', ' + t.para : '') + ')'));
+        c.appendChild(l);
+      });
+    }
+  } else if (x.tipo === 'reunion') {
+    fila(c, 'Cuándo', fechaL(x.fecha) + (x.hora ? ', ' + x.hora + (x.hora_fin ? ' – ' + x.hora_fin : '') : ''));
+    fila(c, 'Dónde', x.ubicacion);
+    if (x.proyecto && x.en_slack === false) fila(c, 'Slack', T('Este proyecto no está en tus canales de Slack'));
+    if (!x.proyecto && (x.proyecto_dudas || []).length) fila(c, 'Proyecto', '¿' + x.proyecto_dudas.join(' o ') + '?');
+    else if (!x.proyecto && x.grupo) fila(c, 'Tipo', x.grupo === 'Sin proyecto' ? 'Sin proyecto' : x.grupo + ' (sin proyecto)');   // 21-11
+    if (x.importante) fila(c, 'Importante', T('Sí (cliente, comité o proyecto con entrega cerca)'));
+    c.appendChild(cajaResumen(x));                       // 20-11: de qué se va a hablar
+  } else if (x.tipo === 'tarea') {
+    fila(c, 'Día sugerido', fechaL(x.fecha) + (x.bloque ? (x.bloque === 'manana' ? ', en la mañana' : ', en la tarde') : '') + (x.movida ? ' (la moviste tú)' : ''));
+    fila(c, 'Quién', x.para === 'solo tú' ? T('Solo tú') : x.para.replace(/^pedir a/, 'Pedírselo a'));
+    fila(c, 'Para la entrega', x.entregable + ' (' + fechaL(x.entrega_fecha) + ')');
+    fila(c, 'Vence', x.faltan < 0 ? T('Ya venció') : x.faltan === 0 ? T('Hoy') : x.faltan === 1 ? T('Mañana') : T('En') + ' ' + x.faltan + ' ' + T('días'));
+    if (Array.isArray(x.subtareas) && x.subtareas.length > 1) {
+      c.appendChild(el('div', 'sub', 'Pasos (' + (x.pasos_hechos || 0) + ' de ' + x.subtareas.length + ' hechos)'));
+      x.subtareas.forEach(s => c.appendChild(casillaPaso(s, x.fecha, s.texto + (s.para && s.para !== 'solo tú' ? ' (' + s.para + ')' : ''))));
+    }
+  } else if (x.tipo === 'proyecto') {                     // 20-11: equipo y a quién pedirle qué
+    const pj = el('div', 'pr', x.nota || ''); pj.style.setProperty('--c', color(x.color)); c.appendChild(pj);
+    if ((x.canales || []).length) fila(c, 'Slack', '#' + x.canales.join(', #'));
+    pintarEquipo(c, x);
+  } else if (x.tipo === 'pendiente' && x.grupo) {          // 19-11 tarde: persona -> proyecto -> cosas
+    fila(c, x.por_pedir ? 'Pedírselo a' : 'De', x.persona + (x.rol ? ' (' + x.rol + ')' : ''));
+    fila(c, 'Lo primero, para el', x.esperado ? fechaL(x.esperado) + (x.atrasado ? ' (atrasado)' : '') : '');
+    (x.por_proyecto || []).forEach(b => {
+      const g = el('div', 'grp', b.nombre || 'Sin proyecto');
+      if (!x.rol && (b.rol || (b.proyecto && x.persona))) g.appendChild(el('small', '', b.rol || 'rol por confirmar'));   // 21-11
+      g.style.setProperty('--c', b.proyecto ? color(proyVistos[b.proyecto] !== undefined ? proyVistos[b.proyecto] : -1) : '#f0b429');
+      c.appendChild(g);
+      (b.cosas || []).forEach(s => c.appendChild(casillaPaso(s, x.fecha, s.texto + (s.esperado && !/\(vence /.test(s.texto) ?' (para el ' + deIso(s.esperado).getDate() + '/' + (deIso(s.esperado).getMonth() + 1) + ')' : ''))));
+    });
+  } else if (x.tipo === 'pendiente') {
+    fila(c, x.por_pedir ? 'Pedírselo a' : 'De', (x.persona || '') + (x.rol ? ' (' + x.rol + ')' : ''));
+    fila(c, 'Para qué', x.para_que);
+    fila(c, 'Nota', x.nota);
+    fila(c, 'Esperado para', x.esperado ? fechaL(x.esperado) + (x.atrasado ? ' (atrasado)' : '') : '');
+    fila(c, 'Pedido el', x.desde ? fechaL(x.desde) : '');
+  } else fila(c, 'Fecha', fechaL(x.fecha));
+  const enl = (x.enlaces || []).filter(e => e && /^https?:\/\//i.test(e.url || ''));
+  if (enl.length) {
+    c.appendChild(el('div', 'sub', T('Enlaces')));
+    enl.slice(0, 8).forEach(e => { const a = el('a', '', (e.titulo || T('Enlace')) + ' ↗'); a.title = e.url; a.onclick = () => C && C.abrir(e.url); c.appendChild(a); });
+  }
+  if (x.tipo === 'tarea' || x.tipo === 'pendiente') {
+    const acc = el('div', 'acc');
+    const b = el('button', 'bt pri', x.hecha ? (x.tipo === 'tarea' ? T('Marcar como pendiente') : T('Desmarcar')) : (x.tipo === 'tarea' ? T('✓ Marcar como hecha') : x.por_pedir ? T('✓ Ya lo pedí') : T('✓ Ya llegó')));
+    b.onclick = () => marcar(x, !x.hecha);
+    acc.appendChild(b);
+    if (x.tipo === 'tarea') {
+      const d = el('input'); d.type = 'date'; d.value = x.fecha; d.title = T('Moverla a otro día');
+      d.onchange = () => { if (/^\d{4}-\d{2}-\d{2}$/.test(d.value)) mover(x.id, d.value); };
+      acc.appendChild(el('span', 'res', T('Mover a:'))); acc.appendChild(d);
+    }
+    c.appendChild(acc);
+    if (x.tipo === 'tarea') c.appendChild(el('div', 'nota', T('Sugerida por Claudia (no está en tu Google Calendar). Puedes arrastrarla a otro día.')));
+  }
+  c.classList.add('si');
+  c.querySelectorAll('details > summary').forEach(s => { if (despl.includes(s.textContent)) s.parentNode.open = true; });
+  c.scrollTop = scr;
+}
+// ------------------------------------------------------------------ 20-11: equipo del proyecto
+// personas_proyectos.equipo_proyecto (vía semana.py): rol de cada persona EN ESE proyecto (de la oferta, Gantt, actas;
+// si solo es miembro del canal de Slack = "rol por confirmar", nunca inventado), qué se le pide normalmente según su
+// rol y lo que hoy tienes anotado por pedirle o esperar (pendientes de información). Todo con textContent.
+function persona(c, m) {
+  const d = el('div', 'pers');
+  d.appendChild(el('b', '', m.nombre));
+  d.appendChild(el('span', 'rl' + (m.rol ? '' : ' pc'), m.rol || 'rol por confirmar'));
+  if (!m.rol && m.cargo_empresa) d.appendChild(el('small', '', 'Cargo en la empresa: ' + m.cargo_empresa));
+  if (m.pedir) d.appendChild(el('small', '', 'Pídele: ' + m.pedir));
+  (m.por_pedir || []).forEach(t => d.appendChild(el('small', 'pp', '• Por pedirle: ' + t)));
+  (m.pedir_ahora || []).forEach(t => d.appendChild(el('small', 'ya', '• Ahora: ' + t)));     // 21-11: Gantt, último acta, consultor
+  (m.esperas || []).forEach(t => d.appendChild(el('small', 'pp', '• Esperas: ' + t)));
+  (m.tareas || []).forEach(t => d.appendChild(el('small', '', '· ' + t)));
+  if (m.de_donde) d.appendChild(el('small', '', 'Fuente: ' + m.de_donde));
+  c.appendChild(d);
+}
+function pintarEquipo(c, x) {
+  const eq = x.equipo || [];
+  c.appendChild(el('div', 'sub', 'Equipo de la empresa (' + eq.length + ')'));
+  if (!eq.length) c.appendChild(el('div', 'nota', 'Aún no sé quiénes trabajan en este proyecto.'));
+  eq.forEach(m => persona(c, m));
+  if ((x.cliente || []).length) {
+    c.appendChild(el('div', 'sub', 'Del cliente'));
+    x.cliente.forEach(m => persona(c, m));
+  }
+  const pc = x.roles_por_confirmar || [];
+  if (pc.length) c.appendChild(el('div', 'nota', 'Rol por confirmar: ' + pc.join(', ') + '. Puedes decirle a Claudia, por ejemplo, "'
+    + pc[0].split(' ')[0] + ' es el desarrollador de ' + (x.nombre || x.proyecto) + '".'));
+}
+// ------------------------------------------------------------------ 20-11: resumen de la reunión
+// reunion_resumen.py (vía main.js): proyecto, asistentes, descripción, lo que quedó del acta anterior, entregas cercanas
+// y pendientes de información: local, 0 tokens. "Preparar con más detalle" = 1 Haiku (preparar_reunion, solo lectura).
+// Todo se pinta con textContent (lo de Calendar/actas es dato no confiable). Guardado por id 5 min (el repintado de cada
+// minuto no vuelve a pedirlo).
+const resumenes = {};
+function cajaResumen(x) {
+  const caja = el('div', 'rz');
+  const k = x.id, r = resumenes[k];
+  if (r && r.d && Date.now() - r.t < 300000) { pintarResumen(caja, x, r); return caja; }
+  const pasada = x.fecha < iso(hoyD()) || (x.fecha === iso(hoyD()) && x.hora_fin && x.hora_fin <= new Date().toTimeString().slice(0, 5));
+  caja.appendChild(el('div', 'cargando-rz', pasada ? 'Buscando el acta de esta reunión…' : 'Buscando de qué se va a hablar…'));
+  if (!r || !r.pidiendo) {
+    resumenes[k] = { pidiendo: true, t: Date.now() };
+    const p = C && C.reunion ? C.reunion(x.fecha, x.id) : Promise.resolve({ ok: false, error: 'No disponible.' });
+    p.catch(e => ({ ok: false, error: String(e) })).then(d => {
+      resumenes[k] = { d: d || { ok: false }, t: Date.now(), det: (r && r.det) || null };
+      if (abierto && abierto.id === k) detalle(abierto);
+    });
+  }
+  return caja;
+}
+function linea(caja, texto, extra) {
+  const d = el('div', 'li', texto);
+  if (extra) { d.appendChild(document.createTextNode(' ')); d.appendChild(el('small', '', extra)); }
+  caja.appendChild(d);
+}
+function pintarResumen(caja, x, r) {
+  const d = r.d;
+  caja.appendChild(el('div', 'sub', d.ok && d.termino ? 'Resumen de la reunión' : 'De qué se va a hablar'));
+  if (!d.ok) { caja.appendChild(el('div', 'vaciort', d.error || 'No pude armar el resumen.')); return; }
+  if (d.proyecto) fila(caja, 'Proyecto', d.proyecto);
+  else if (d.nota) caja.appendChild(el('div', 'nota', d.nota));
+  // 26-11 (como el calendario web): reunión que ya terminó = "¿Qué pasó?" desde SU acta (local, 0 tokens)
+  if (d.termino && d.proyecto) {
+    const q = d.que_paso;
+    caja.appendChild(el('div', 'sub', '¿Qué pasó en esta reunión?'));
+    if (q) {
+      if ((q.compromisos || []).length) {
+        caja.appendChild(el('div', 'sub2', 'Compromisos (quién hace qué)'));
+        q.compromisos.forEach(cp => linea(caja, cp.texto, [cp.responsable, cp.fecha].filter(Boolean).join(' · ')));
+      }
+      if ((q.temas || []).length) {
+        caja.appendChild(el('div', 'sub2', 'Temas tratados'));
+        q.temas.forEach(t => linea(caja, t));
+      }
+      if (!(q.compromisos || []).length && !(q.temas || []).length) caja.appendChild(el('div', 'nota', 'El acta no trae compromisos ni temas todavía.'));
+      caja.appendChild(el('div', 'nota', 'Del acta ' + (q.numero ? 'n° ' + q.numero + ' ' : '') + 'del ' + fechaL(q.fecha)
+        + (q.borrador ? ' (borrador)' : '') + ': ' + q.archivo));
+    } else caja.appendChild(el('div', 'vaciort', d.sin_acta || 'No encontré el acta de esta reunión.'));
+  }
+  fila(caja, 'Organiza', d.organizador);
+  if (d.descripcion) { caja.appendChild(el('div', 'sub', 'En la invitación')); caja.appendChild(el('div', 'desc', d.descripcion)); }
+  const a = d.anterior;
+  if (a && a.proxima) { caja.appendChild(el('div', 'sub', 'Temas acordados para esta reunión')); linea(caja, a.proxima); }
+  if (a && (a.compromisos || []).length) {
+    caja.appendChild(el('div', 'sub', 'Quedó pendiente de la reunión anterior'));
+    a.compromisos.forEach(cp => linea(caja, cp.texto, [cp.responsable, cp.fecha].filter(Boolean).join(' · ')));
+  }
+  const pr = (r.det && r.det.preparado) || d.preparado;
+  if (pr && ((pr.resumen || []).length || (pr.acuerdos || []).length)) {
+    caja.appendChild(el('div', 'sub', 'Reunión anterior según ' + (pr.fuente || 'Claudia') + (pr.fecha ? ' (' + pr.fecha + ')' : '')));
+    (pr.resumen || []).forEach(t => linea(caja, t));
+    (pr.acuerdos || []).forEach(t => linea(caja, t, 'acuerdo'));
+  }
+  if ((d.entregas || []).length) {
+    caja.appendChild(el('div', 'sub', 'Entregas cercanas del proyecto'));
+    d.entregas.forEach(e => linea(caja, e.entregable, e.cuando));
+  }
+  if ((d.pendientes || []).length) {
+    caja.appendChild(el('div', 'sub', 'Pedir o esperar de otros'));
+    d.pendientes.forEach(p => linea(caja, (p.por_pedir ? 'Pedir a ' : 'Esperas de ') + (p.persona || 'alguien') + (p.rol ? ' (' + p.rol + ')' : '') + ': ' + p.texto,
+      p.fecha ? 'para el ' + deIso(p.fecha).getDate() + '/' + (deIso(p.fecha).getMonth() + 1) : ''));
+  }
+  if (a && (a.temas || []).length) {
+    const det = el('details');
+    det.appendChild(el('summary', '', 'Lo que se habló la vez anterior'));
+    a.temas.forEach(t => linea(det, t));
+    caja.appendChild(det);
+  }
+  if (a && a.archivo) caja.appendChild(el('div', 'nota', 'Del acta ' + (a.numero ? 'n° ' + a.numero + ' ' : '') + 'del ' + fechaL(a.fecha)
+    + (a.borrador ? ' (borrador)' : '') + ': ' + a.archivo));
+  if (d.vacio && !(pr && ((pr.resumen || []).length || (pr.acuerdos || []).length))) caja.appendChild(el('div', 'vaciort', d.mensaje || 'No encontré temas anteriores para esta reunión.'));
+  if ((d.asistentes || []).length) {
+    const det = el('details');
+    det.appendChild(el('summary', '', 'Asistentes (' + d.asistentes.length + ')'));
+    if (d.asistentes.length <= 10 && !r.asisVistos) { det.open = true; r.asisVistos = true; }   // 20-11: con su rol a la vista
+    d.asistentes.forEach(p => {
+      const f = el('div', 'as', p.nombre);
+      const ex = [p.organizador ? 'organiza' : '', p.rol, p.cargo_empresa && (!p.rol || p.rol === 'rol por confirmar') ? 'en la empresa: ' + p.cargo_empresa : '', p.respuesta].filter(Boolean).join(' · ');
+      if (ex) { f.appendChild(document.createTextNode(' ')); f.appendChild(el('small', '', '· ' + ex)); }
+      det.appendChild(f);
+    });
+    caja.appendChild(det);
+  }
+  // botón "con más detalle" (solo si hay proyecto y no se preparó ya hoy)
+  if (r.det && r.det.mensaje) caja.appendChild(el('div', 'nota', r.det.mensaje));
+  if (r.det && r.det.error) caja.appendChild(el('div', 'nota', r.det.error));
+  if (d.puede_detalle && !pr && !(r.det && r.det.ok)) {
+    const acc = el('div', 'acc');
+    const b = el('button', 'bt pri', r.preparando ? 'Preparando… (puede tardar 1 o 2 minutos)' : '🔎 Preparar con más detalle');
+    b.disabled = !!r.preparando;
+    b.onclick = () => prepararDetalle(x);
+    acc.appendChild(b);
+    caja.appendChild(acc);
+    caja.appendChild(el('div', 'nota', 'Busca la reunión anterior en las notas y el chat (solo lectura) con una consulta corta a Haiku.'));
+  }
+}
+async function prepararDetalle(x) {
+  const r = resumenes[x.id];
+  if (!r || r.preparando || !C || !C.reunionDetalle) return;
+  r.preparando = true; r.det = null;
+  if (abierto && abierto.id === x.id) detalle(abierto);
+  let res = null;
+  try { res = await C.reunionDetalle(x.fecha, x.id); } catch (e) { res = { ok: false, error: String(e) }; }
+  r.preparando = false; r.det = res || { ok: false, error: 'No pude prepararla.' }; r.t = Date.now();
+  toast(res && res.ok ? (res.preparado ? '✓ Reunión preparada' : 'Listo: no encontré nada nuevo') : 'No pude prepararla');
+  if (abierto && abierto.id === x.id) detalle(abierto);
+}
+function casillaPaso(s, fecha, texto) {
+  const l = el('label', 'tl' + (s.hecha ? ' hecha' : ''));
+  const i = el('input'); i.type = 'checkbox'; i.checked = !!s.hecha;
+  i.onchange = () => marcar({ id: s.id, tipo: 'paso', fecha: fecha }, i.checked);
+  l.appendChild(i); l.appendChild(el('span', '', texto));
+  return l;
+}
+function cerrarDet() { abierto = null; $('#det').classList.remove('si'); }
+async function marcar(x, hecha) {
+  if (!C) return;
+  const r = await C.marcar(x.id, !!hecha, x.fecha || '');
+  if (!r || !r.ok) { toast((r && r.error) || 'No pude guardarlo.'); pintar(); return; }
+  toast(hecha ? (x.tipo === 'tarea' ? '✓ Tarea hecha: Claudia ya lo sabe' : x.tipo === 'paso' ? '✓ Listo' : '✓ Marcado') : 'Quedó pendiente otra vez');
+  Object.keys(cache).forEach(k => delete cache[k]);
+  cargar(false);
+}
+async function mover(id, fecha) {
+  if (!C) return;
+  const r = await C.mover(id, fecha);
+  if (!r || !r.ok) { toast((r && r.error) || 'No pude moverla.'); return; }
+  toast('Tarea movida al ' + fechaL(fecha));
+  Object.keys(cache).forEach(k => delete cache[k]);
+  cargar(false);
+}
+
+// ------------------------------------------------------------------ botones y teclas
+function ir(paso) {
+  if (vista === 'mes') ref = new Date(ref.getFullYear(), ref.getMonth() + paso, 1);
+  else ref = mas(ref, (vista === 'dia' ? 1 : 7) * paso);
+  mini = new Date(ref.getFullYear(), ref.getMonth(), 1);
+  cargar(false);
+}
+function ponerVista(v) { vista = v; lsPut('cal_vista', v); cargar(false); }
+$('#b-hoy').onclick = () => { ref = hoyD(); mini = new Date(ref.getFullYear(), ref.getMonth(), 1); cargar(false); };
+$('#b-ant').onclick = () => ir(-1);
+$('#b-sig').onclick = () => ir(1);
+$('#b-rec').onclick = () => { Object.keys(cache).forEach(k => delete cache[k]); cargar(true); };
+$('#b-sug').onclick = () => { tiposOn.tarea = tiposOn.tarea === false; lsPut('cal_tipos', tiposOn); pintar(); };
+$('#m-ant').onclick = () => { mini = new Date(mini.getFullYear(), mini.getMonth() - 1, 1); pintarLado(); };
+$('#m-sig').onclick = () => { mini = new Date(mini.getFullYear(), mini.getMonth() + 1, 1); pintarLado(); };
+document.querySelectorAll('.vistas button').forEach(b => b.onclick = () => ponerVista(b.dataset.v));
+$('#cerrar').onclick = () => C && C.cerrar();
+let fijado = true;
+$('#fijar').onclick = () => { fijado = !fijado; $('#fijar').classList.toggle('si', fijado); C && C.fijar(fijado); };
+document.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key === 'c' || e.key === 'C') { e.preventDefault(); consolaAbrir(true); return; }
+  if (e.key === 'Escape') { if (abierto) cerrarDet(); else if (C) C.cerrar(); }
+  else if (e.key === 'ArrowLeft') ir(-1);
+  else if (e.key === 'ArrowRight') ir(1);
+  else if (e.key === 't' || e.key === 'T') $('#b-hoy').click();
+  else if (e.key === 'd' || e.key === 'D') ponerVista('dia');
+  else if (e.key === 's' || e.key === 'S') ponerVista('semana');
+  else if (e.key === 'm' || e.key === 'M') ponerVista('mes');
+});
+$('#vista').addEventListener('click', () => { if (abierto) cerrarDet(); });
+setInterval(() => {                           // la línea roja avanza (y si cambió el día, vuelve a pintar)
+  if (datos && vista !== 'mes') pintar();
+}, 60000);
+if (C) {
+  C.alFijado(si => { fijado = si; $('#fijar').classList.toggle('si', si); });
+  C.alRecargar(() => { Object.keys(cache).forEach(k => delete cache[k]); cargar(false); });
+  if (C.alIr) C.alIr(f => { if (/^\d{4}-\d{2}-\d{2}$/.test(f)) { ref = deIso(f); mini = new Date(ref.getFullYear(), ref.getMonth(), 1); cargar(false); } });
+}
+
+// ------------------------------------------------------------------ 21-11: consola "Pregúntale a Claudia"
+// La pregunta va a main.js -> calendario_consola.py con el rango visible y lo seleccionado (reunión, entrega, tarea o
+// pendiente abiertos en el detalle). Lo simple se contesta local (0 tokens); lo demás, 1 claude -p de solo consulta.
+// La conversación vive en esta ventana (se borra con 🗑 o al reiniciar Claudia); también queda en el historial de Claudia.
+const consolaHist = [];
+let consolaEsperando = false;
+const EJEMPLOS = ['¿Qué tengo libre el jueves?', '¿Qué entregas vienen?', '¿Qué tengo mañana?', '¿Qué debo preparar para mi próxima reunión?'];
+function consolaSel() {
+  const x = abierto;
+  if (!x || !['reunion', 'entrega', 'tarea', 'pendiente'].includes(x.tipo) || !/^[a-z]_[0-9a-f]{10}$/.test(String(x.id || ''))) return null;
+  return { id: x.id, tipo: x.tipo, fecha: x.fecha || '', titulo: x.entregable || x.titulo || x.texto || '' };
+}
+function consolaCtx() {
+  const s = consolaSel(), e = $('#cs-sel');
+  e.classList.toggle('si', !!s);
+  e.textContent = s ? T('Sobre lo seleccionado: ') + s.titulo : '';
+  e.title = s ? T('Claudia también mira lo que tienes abierto en el detalle (ciérralo para preguntar en general).') : '';
+}
+function consolaIntro() {
+  const m = $('#cs-msgs'); m.innerHTML = '';
+  const i = el('div', 'cs-intro', T('Pregúntame sobre lo que ves en el calendario. Si tienes una reunión o entrega abierta, la tomo en cuenta.'));
+  const ej = el('div', 'cs-ej');
+  EJEMPLOS.forEach(t => { const b = el('button', '', T(t)); b.type = 'button'; b.onclick = () => consolaEnviar(t); ej.appendChild(b); });
+  i.appendChild(ej); m.appendChild(i);
+}
+function consolaMsg(clase, texto, meta, enlaces) {
+  const m = $('#cs-msgs'), d = el('div', 'cs-m ' + clase, texto);
+  (enlaces || []).forEach(l => {
+    if (!l || !/^https?:\/\//i.test(String(l.url || ''))) return;
+    const a = el('a', '', '🔗 ' + (l.texto || l.url)); a.title = l.url; a.onclick = () => C && C.abrir(l.url); d.appendChild(a);
+  });
+  if (meta) d.appendChild(el('span', 'meta', meta));
+  m.appendChild(d); m.scrollTop = m.scrollHeight;
+  return d;
+}
+function consolaAbrir(si) {
+  $('#consola').hidden = !si;
+  document.body.classList.toggle('con-consola', !!si);
+  $('#b-consola').classList.toggle('si', !!si);
+  lsPut('cal_consola', !!si);
+  if (si) { if (!$('#cs-msgs').children.length) consolaIntro(); consolaCtx(); setTimeout(() => $('#cs-txt').focus(), 30); }
+}
+async function consolaEnviar(texto) {
+  const t = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (!t || consolaEsperando) return;
+  if (!C || !C.consola) { consolaMsg('err', T('Esta ventana no tiene la consola todavía: reinicia a Claudia.')); return; }
+  const intro = $('#cs-msgs .cs-intro'); if (intro) intro.remove();
+  const [d, h] = rango(), sel = consolaSel();
+  consolaMsg('tu', t, sel ? T('sobre: ') + sel.titulo : '');
+  $('#cs-txt').value = ''; consolaEsperando = true; $('#cs-env').disabled = true;
+  const p = consolaMsg('pensando', T('Pensando…'));
+  let r = null;
+  try { r = await C.consola({ pregunta: t, desde: d, hasta: h, sel: sel ? { id: sel.id, tipo: sel.tipo, fecha: sel.fecha } : null, historial: consolaHist.slice(-3) }); }
+  catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
+  p.remove(); consolaEsperando = false; $('#cs-env').disabled = false;
+  if (!r || !r.ok) { consolaMsg('err', (r && r.error) || T('No pude responder.')); return; }
+  const meta = r.local ? T('sin gastar tokens') : 'Claude ' + (r.modelo || 'haiku') + (r.usados ? ' · ' + r.usados + ' de ' + r.tope + ' hoy' : '');
+  consolaMsg('miku', r.respuesta || '', meta, r.enlaces);
+  consolaHist.push({ p: t, r: String(r.respuesta || '').slice(0, 600) });
+  if (consolaHist.length > 10) consolaHist.shift();
+  $('#cs-txt').focus();
+}
+$('#b-consola').onclick = () => consolaAbrir($('#consola').hidden);
+$('#cs-cerrar').onclick = () => consolaAbrir(false);
+$('#cs-limpiar').onclick = () => { consolaHist.length = 0; consolaIntro(); };
+$('#cs-form').addEventListener('submit', ev => { ev.preventDefault(); consolaEnviar($('#cs-txt').value); });
+$('#cs-txt').addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); consolaEnviar($('#cs-txt').value); }
+  else if (ev.key === 'Escape') { ev.preventDefault(); $('#cs-txt').blur(); }
+});
+setInterval(() => { if (!$('#consola').hidden) consolaCtx(); }, 800);
+if (ls('cal_consola', false)) consolaAbrir(true);
+function traducir() {
+  document.title = T('📅 Calendario');
+  const logo = document.querySelector('#cabeza .logo'); if (logo) logo.textContent = T('📅 Calendario');
+  const bh = $('#b-hoy'); if (bh) { bh.textContent = T('Hoy'); bh.title = T('Ir a hoy (T)'); }
+  const bant = $('#b-ant'); if (bant) bant.title = T('Anterior (←)');
+  const bsig = $('#b-sig'); if (bsig) bsig.title = T('Siguiente (→)');
+  const vt = { dia: 'Día', semana: 'Semana', mes: 'Mes' }, vti = { dia: 'Día (D)', semana: 'Semana (S)', mes: 'Mes (M)' };
+  document.querySelectorAll('.vistas button').forEach(b => { const v = b.dataset.v; if (vt[v]) b.textContent = T(vt[v]); if (vti[v]) b.title = T(vti[v]); });
+  const bsug = $('#b-sug'); if (bsug) bsug.title = T('Mostrar u ocultar las tareas que sugiere Claudia (las reuniones y entregas siempre se ven)');
+  const brec = $('#b-rec'); if (brec) brec.title = T('Actualizar');
+  const bfij = $('#fijar'); if (bfij) bfij.title = T('Siempre encima');
+  const bcer = $('#cerrar'); if (bcer) bcer.title = T('Cerrar (Esc)');
+  const bcon = $('#b-consola'); if (bcon) { bcon.title = T('Preguntarle a Claudia sobre tu agenda (C)'); const tx = bcon.querySelector('.txt'); if (tx) tx.textContent = ' ' + T('Pregúntale'); }
+  const h4t = ['Mostrar', 'Proyectos', 'Resumen']; document.querySelectorAll('#lado h4').forEach((h, i) => { if (h4t[i]) h.textContent = T(h4t[i]); });
+  const cscab = document.querySelector('#cs-cab b'); if (cscab) cscab.textContent = T('💬 Pregúntale a Claudia');
+  const cslim = $('#cs-limpiar'); if (cslim) cslim.title = T('Borrar esta conversación');
+  const cscerr = $('#cs-cerrar'); if (cscerr) cscerr.title = T('Cerrar la consola');
+  const cstxt = $('#cs-txt'); if (cstxt) cstxt.placeholder = T('Ej: ¿qué tengo libre el jueves?');
+  const csenv = $('#cs-env'); if (csenv) { csenv.textContent = T('Enviar'); csenv.title = T('Enviar (Enter)'); }
+  const cspie = document.querySelector('.cs-pie'); if (cspie) cspie.textContent = T('Entregas, días libres y "¿qué tengo el jueves?" se contestan sin gastar; lo demás, con Claude (solo consulta).');
+  const vv = document.querySelector('#vista .vacio'); if (vv) vv.textContent = T('Cargando…');
+}
+traducir();
+cargar(false);
+</script>
+</body>
+</html>

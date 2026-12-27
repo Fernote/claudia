@@ -1,0 +1,29 @@
+Paquetes de personaje de Claudia / Claudia
+=========================================
+
+Cada carpeta de aqui adentro es UN personaje completo y propio:
+
+    personajes\<nombre>\
+        personaje.json      <- los datos del personaje
+        chibi\              <- sus imagenes (misma estructura que avatar3d\chibi\claude)
+
+personaje.json (ejemplo):
+
+    {
+      "nombre":       "Sakura",
+      "despierta":    "sakura",
+      "personalidad": "Eres Sakura, alegre y curiosa. Responde en espanol claro y breve.",
+      "imagenes":     "chibi",
+      "voz":          ""
+    }
+
+Reglas rapidas:
+- Claudia (avatar3d\chibi\claude) es el personaje de serie y no se puede pisar.
+- "voz" vacia ("") = el personaje habla con la voz normal de Claudia.
+- Si falta una imagen del personaje, el avatar usa su "reposo" (reposo.png).
+- No hace falta reiniciar nada mas: Claudia lee esta carpeta al arrancar.
+- El "ejemplo" de aqui es solo una plantilla: copialo con otro nombre para crear tu personaje.
+
+Guia completa (en/es), con la lista de imagenes: ..\CHARACTERS.md
+
+Esta carpeta (personajes\) NO se sube a git salvo este LEEME.txt.

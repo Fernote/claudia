@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="hablar" android:enabled="true" android:icon="@drawable/atajo_mic"
+        android:shortcutShortLabel="@string/atajo_hablar">
+        <intent android:action="cl.claude.claudia.HABLAR"
+            android:targetPackage="cl.claude.claudia" android:targetClass="cl.claude.claudia.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="escribir" android:enabled="true" android:icon="@drawable/atajo_teclado"
+        android:shortcutShortLabel="@string/atajo_escribir">
+        <intent android:action="cl.claude.claudia.ESCRIBIR"
+            android:targetPackage="cl.claude.claudia" android:targetClass="cl.claude.claudia.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="botones" android:enabled="true" android:icon="@drawable/atajo_botones"
+        android:shortcutShortLabel="@string/atajo_botones">
+        <intent android:action="cl.claude.claudia.BOTONES"
+            android:targetPackage="cl.claude.claudia" android:targetClass="cl.claude.claudia.MainActivity" />
+    </shortcut>
+</shortcuts>

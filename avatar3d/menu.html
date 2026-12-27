@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Menú de Claudia</title>
+<!-- Menú del clic derecho sobre Claudia, en su propia ventana (main.js -> abrirMenuWin): así nunca queda cortado
+     por la ventana de Claudia. Negro con celeste, como antes. pintar(items, altoMax) dibuja y devuelve el tamaño. -->
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; user-select: none; }
+  #caja { position: absolute; left: 6px; top: 6px; min-width: 200px; box-sizing: border-box; overflow-x: hidden; overflow-y: auto;
+          background: #05080a; border: 1px solid #39c5ff; border-radius: 10px; padding: 5px 0;
+          font: 14px "Segoe UI", sans-serif; color: #9fe8ff; box-shadow: 0 0 6px rgba(57,197,255,.45); }
+  #caja::-webkit-scrollbar { width: 8px; }
+  #caja::-webkit-scrollbar-thumb { background: #1d5f73; border-radius: 4px; }
+  .op { display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 10px; cursor: default; white-space: nowrap; border-radius: 6px; margin: 0 4px; }
+  .op:hover, .op.foco { background: #0b3a4a; color: #fff; }
+  .marca { width: 12px; flex: none; text-align: center; color: #39c5ff; font-size: 11px; }
+  .texto { flex: 1; }
+  .flecha { color: #39c5ff; margin-left: 14px; }
+  .titulo { padding: 4px 14px 6px; font-size: 12px; font-weight: 600; letter-spacing: .5px; color: #ff7fbf; }
+  hr { border: 0; border-top: 1px solid #1d5f73; margin: 4px 10px; }
+</style>
+</head>
+<body>
+<div id="caja"></div>
+<script>
+  const caja = document.getElementById('caja');
+  let ops = [], tituloSig = '';
+  // items: '-' (raya) o {t: texto, m: marcado, i: n.º para la página, sigue: no cierra (submenú / volver)}
+  function pintar(items, altoMax) {
+    caja.innerHTML = ''; ops = []; foco = -1;
+    caja.style.maxHeight = 'none';
+    // en un submenú, el texto "Algo ▸" que lo abrió se muestra arriba como título
+    if (tituloSig && items.some(it => it !== '-' && String(it.t).startsWith('‹'))) items = [{ titulo: tituloSig }, ...items];
+    tituloSig = '';
+    for (const it of items) {
+      if (it === '-') { caja.appendChild(document.createElement('hr')); continue; }
+      if (it.titulo) { const t = document.createElement('div'); t.className = 'titulo'; t.textContent = it.titulo; caja.appendChild(t); continue; }
+      const d = document.createElement('div'); d.className = 'op';
+      let texto = String(it.t), flecha = '';
+      if (texto.endsWith('▸')) { texto = texto.slice(0, -1).trim(); flecha = '›'; }
+      d.innerHTML = '<span class="marca"></span><span class="texto"></span>' + (flecha ? '<span class="flecha">' + flecha + '</span>' : '');
+      d.querySelector('.marca').textContent = it.m ? '●' : '';
+      d.querySelector('.texto').textContent = texto;
+      d.addEventListener('click', () => { if (flecha) tituloSig = texto; window.menuMiku.elegir(it.i, it.sigue); });
+      d.dataset.texto = String(it.t);
+      caja.appendChild(d); ops.push(d);
+    }
+    const w = Math.ceil(caja.offsetWidth) + 12;
+    let h = Math.ceil(caja.offsetHeight) + 12;
+    if (altoMax && h > altoMax) { caja.style.maxHeight = (altoMax - 12) + 'px'; h = altoMax; }
+    caja.scrollTop = 0;
+    return { w, h };
+  }
+  // pruebas: elige la opción cuyo texto contiene "parte"
+  function elegirTexto(parte) { const d = ops.find(o => o.dataset.texto.includes(parte)); if (d) d.click(); return !!d; }
+  // teclado (si el usuario lo usa): Esc cierra, flechas recorren, Enter elige
+  let foco = -1;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { window.menuMiku.cerrar(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!ops.length) return;
+      foco = (foco + (e.key === 'ArrowDown' ? 1 : -1) + ops.length) % ops.length;
+      ops.forEach((o, k) => o.classList.toggle('foco', k === foco)); ops[foco].scrollIntoView({ block: 'nearest' });
+    }
+    if (e.key === 'Enter' && ops[foco]) ops[foco].click();
+  });
+  document.addEventListener('mousemove', () => { if (foco >= 0) { ops.forEach(o => o.classList.remove('foco')); foco = -1; } });
+</script>
+</body>
+</html>

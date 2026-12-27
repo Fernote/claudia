@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historial con Claudia</title>
+<!-- Recuadro de historial (11-11, "_antes_historial_20261111"): lo abre main.js (abrirHistorial) en la pantalla de
+     Claudia. Muestra memoria\historial_chat.jsonl (historial_chat.py): lo que dijiste (derecha), lo que respondió Claudia
+     (izquierda) y avisos (al centro, con enlaces que se abren con clic).
+     19-11 ("_antes_historial_orden_20261119"): estilo chat ordenado. Cada "turno" = nombre + hora arriba (chico y gris)
+     y una burbuja; mensajes del mismo que llegan a < 20 s se juntan en la misma burbuja (una frase por bloque);
+     más aire cuando cambia quien habla; separador Hoy/Ayer/fecha y línea suave tras > 30 min de silencio;
+     japonés + (romaji) se muestran chicos BAJO el español; "• " y listas "A; B; C" con viñetas; aviso repetido
+     por Claudia justo después no se dibuja dos veces. Los datos no cambian (solo cómo se ven).
+     Colores del personaje actual (html[data-pj]). Esc o × = cerrar; 📌 = siempre encima o no. -->
+<style>
+  :root { --acento: #39c5bb; --acento2: #1f9e95; --fondo: #0e1a1f; --fondo2: #13262c; --tarjeta: #172e35;
+          --linea: #24444c; --texto: #e6f6f4; --suave: #8fb8b4; --gris: #6f8f8b; --ambar: #f0b429; color-scheme: dark; }
+  html[data-pj="draconia"] { --acento: #b06cff; --acento2: #7c3fc4; }
+  html[data-pj="albedo"] { --acento: #d4af37; --acento2: #9c7f22; }
+  html[data-pj="shalltear"] { --acento: #d9344f; --acento2: #9b1f35; }
+  html[data-pj="tsumugi"] { --acento: #f0b429; --acento2: #b98510; }
+  html[data-pj="teto"] { --acento: #e0405e; --acento2: #a3243f; }   /* 24-11 (_antes_teto_pj) */
+  html[data-pj="claude"] { --acento: #e8823a; --acento2: #b35f22; }   /* 25-11 (_antes_claude_pj) */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+               font: 13.5px/1.45 "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; border: 1px solid var(--acento); border-radius: 8px; }
+  #cabeza { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; background: var(--fondo2);
+            border-bottom: 1px solid var(--linea); -webkit-app-region: drag; user-select: none; }
+  #titulo { flex: 1; font-weight: 600; color: var(--acento); letter-spacing: .3px; white-space: nowrap; overflow: hidden;
+            text-overflow: ellipsis; }
+  #cabeza button { -webkit-app-region: no-drag; background: none; border: 0; color: var(--suave); font-size: 15px;
+                   width: 26px; height: 26px; border-radius: 6px; cursor: pointer; padding: 0; }
+  #cabeza button:hover { background: var(--tarjeta); color: #fff; }
+  #fijar.si { color: var(--acento); }
+  #charla { flex: 1; overflow-y: auto; padding: 6px 14px 18px; display: flex; flex-direction: column; }
+  #charla::-webkit-scrollbar { width: 8px; }
+  #charla::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 4px; }
+  .vacio { margin: auto; color: var(--suave); text-align: center; max-width: 260px; }
+
+  /* turno = cabecita (nombre · hora) + burbuja */
+  .turno { display: flex; flex-direction: column; max-width: 86%; margin-top: 18px; }
+  .turno.sigue { margin-top: 7px; }                       /* el mismo sigue hablando (más de 20 s después) */
+  .turno.tu { align-self: flex-end; align-items: flex-end; }
+  .turno.miku { align-self: flex-start; align-items: flex-start; }
+  .turno.aviso { align-self: center; align-items: stretch; max-width: 94%; width: 94%; }
+  .cab { font-size: 11px; color: var(--gris); margin: 0 6px 3px; display: flex; gap: 6px; align-items: baseline;
+         user-select: none; }
+  .cab .quien { font-weight: 600; color: var(--acento); }
+  .turno.aviso .cab .quien { color: var(--ambar); }
+  .turno.tu .cab .quien { color: var(--suave); }
+  .m { padding: 8px 12px; border-radius: 15px; word-wrap: break-word; overflow-wrap: anywhere; user-select: text; }
+  .m.tu { background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #04201d; border-bottom-right-radius: 5px; }
+  .m.tu.cel { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+  .m.miku { background: var(--tarjeta); border: 1px solid var(--linea); border-left: 3px solid var(--acento);
+            border-bottom-left-radius: 5px; }
+  .m.aviso { background: rgba(240, 180, 41, .08); border: 1px solid rgba(240, 180, 41, .4); color: #fff3d6; border-radius: 10px; }
+
+  /* cada mensaje dentro de la burbuja */
+  .frase + .frase { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(143, 184, 180, .18); }
+  .m.tu .frase + .frase { border-top-color: rgba(4, 32, 29, .2); }
+  .ln { white-space: pre-wrap; }
+  .ln.titulo { font-weight: 600; }
+  .vi { display: flex; gap: 7px; margin-top: 3px; white-space: pre-wrap; }
+  .vi + .ln, .ja + .ln, .ja + .vi { margin-top: 6px; }
+  .vi::before { content: "•"; color: var(--acento); font-weight: 700; flex: none; }
+  .m.aviso .vi::before { color: var(--ambar); }
+  .ja { margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--suave); white-space: pre-wrap; }
+  .ja .romaji { display: block; font-size: 11px; font-style: italic; color: var(--gris); }
+  .m.tu .ja, .m.tu .ja .romaji { color: rgba(4, 32, 29, .75); }
+  .vacia { height: 6px; }
+
+  .m a { color: #8fe3ff; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; word-break: break-all; }
+  .m.tu a { color: #03312c; }
+  .enlaces { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .enlaces a { display: block; text-decoration: none; padding: 4px 8px; border-radius: 7px; background: rgba(143, 227, 255, .07);
+               border: 1px solid rgba(143, 227, 255, .2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+               word-break: normal; font-size: 12.5px; }
+  .enlaces a:hover { background: rgba(143, 227, 255, .16); }
+
+  /* separadores */
+  .dia { align-self: stretch; display: flex; align-items: center; gap: 10px; color: var(--suave); font-size: 11.5px;
+         font-weight: 600; margin: 20px 0 2px; user-select: none; }
+  .dia::before, .dia::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+  .pausa { align-self: stretch; display: flex; align-items: center; gap: 8px; color: var(--gris); font-size: 10.5px;
+           margin: 18px 0 0; user-select: none; }
+  .pausa::before, .pausa::after { content: ""; flex: 1; height: 0; border-top: 1px dashed rgba(36, 68, 76, .9); }
+  #charla > :first-child { margin-top: 8px; }
+  #abajo { position: absolute; right: 18px; bottom: 14px; display: none; background: var(--acento); color: #04201d;
+           border: 0; border-radius: 14px; padding: 4px 10px; font: 600 12px "Segoe UI", sans-serif; cursor: pointer;
+           box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+</style>
+</head>
+<body>
+<div id="cabeza"><span id="titulo">Historial con Claudia</span>
+  <button id="fijar" title="Siempre encima (sí / no)">📌</button>
+  <button id="cerrar" title="Cerrar (Esc)">×</button></div>
+<div id="charla"><div class="vacio" id="vacio">Todavía no hay mensajes. Lo que hables con Claudia va a aparecer aquí.</div></div>
+<button id="abajo">Mensajes nuevos ↓</button>
+<script src="./traduccion.js"></script>
+<script>
+  const T = (typeof window.t === 'function') ? window.t : (s => s);
+  const H = window.historialMiku || { cerrar() { }, fijar() { }, abrir() { }, alMensajes() { }, alPersonaje() { }, alFijado() { } };
+  const charla = document.getElementById('charla'), vacio = document.getElementById('vacio');
+  const btnAbajo = document.getElementById('abajo'), btnFijar = document.getElementById('fijar');
+  function traducir() {
+    document.title = T('Historial con Claudia');
+    document.getElementById('fijar').title = T('Siempre encima (sí / no)');
+    document.getElementById('cerrar').title = T('Cerrar (Esc)');
+    document.getElementById('abajo').textContent = T('Mensajes nuevos ↓');
+    document.getElementById('vacio').textContent = T('Todavía no hay mensajes. Lo que hables con Claudia va a aparecer aquí.');
+  }
+  const NOMBRES = { claude: 'Claudia', claudia: 'Claudia' };
+  const JUNTAR_S = 20;              // mensajes seguidos del mismo (menos de 20 s entre uno y otro) = una sola burbuja
+  const PAUSA_S = 30 * 60;          // más de 30 min sin mensajes = línea suave "N min después"
+  const REPETIDO_S = 120;           // Claudia dice un aviso de hace < 2 min = no se dibuja dos veces (igual que historial_chat.py)
+  const MAX_TURNOS = 400;
+  const RE_JA = /[぀-ヿ㐀-鿿ｦ-ﾟ]/;
+  let ultimoN = 0, ultimoDia = '', ultimoT = 0, ultima = null, pjActual = 'claude', fijado = true, avisosRecientes = [];
+
+  const nombrePj = pj => NOMBRES[pj] || (pj ? pj[0].toUpperCase() + pj.slice(1) : 'Claudia');
+  const dosD = x => String(x).padStart(2, '0');
+  function hora(t) { const d = new Date(t * 1000); return dosD(d.getHours()) + ':' + dosD(d.getMinutes()); }
+  function cercaDelFinal() { return charla.scrollHeight - charla.scrollTop - charla.clientHeight < 60; }
+  function bajar() { charla.scrollTop = charla.scrollHeight; btnAbajo.style.display = 'none'; }
+  function nuevo(tag, clase, texto) {
+    const el = document.createElement(tag);
+    if (clase) el.className = clase;
+    if (texto != null) el.textContent = texto;
+    return el;
+  }
+
+  // texto con los enlaces (http/https) clicables; todo lo demás como texto plano (nunca HTML)
+  function conEnlaces(el, texto) {
+    const re = /https?:\/\/[^\s<>"')\]]+/g;
+    let i = 0, m;
+    while ((m = re.exec(texto))) {
+      if (m.index > i) el.appendChild(document.createTextNode(texto.slice(i, m.index)));
+      el.appendChild(enlace(m[0], m[0]));
+      i = m.index + m[0].length;
+    }
+    if (i < texto.length) el.appendChild(document.createTextNode(texto.slice(i)));
+    return el;
+  }
+  function enlace(texto, url) {
+    const a = document.createElement('a');
+    a.textContent = texto; a.title = url;
+    a.addEventListener('click', e => { e.preventDefault(); H.abrir(url); });
+    return a;
+  }
+
+  // ---- cómo se ve cada mensaje (solo presentación; el texto guardado no cambia) ----
+  const esJa = s => RE_JA.test(s) && !/^[•\-*]\s/.test(s);
+  const esRomaji = s => /^\(.*\)$/.test(s.trim());
+  // "Encabezado: A; B; C." (convención de listas_texto.py) -> encabezado + viñetas; si no es lista, null
+  function lista(s) {
+    if (s.indexOf('\n') >= 0 || s.indexOf('; ') < 0 || /https?:\/\//.test(s)) return null;
+    let cab = '', cuerpo = s;
+    const dp = s.indexOf(': ');
+    if (dp > 0 && dp < s.indexOf('; ')) { cab = s.slice(0, dp + 1); cuerpo = s.slice(dp + 2); }
+    const items = cuerpo.split('; ').map(x => x.trim()).filter(Boolean);
+    if (items.length < (cab ? 2 : 3)) return null;
+    // con oraciones dentro ("8, la primera hoy. Encontré...") no es una lista: se deja como párrafo
+    if (/\.\s/.test(cab) || items.some(x => /[.!?]\s/.test(x.replace(/\.$/, '')))) return null;
+    items[items.length - 1] = items[items.length - 1].replace(/\.$/, '');
+    return { cab, items };
+  }
+  // la parte en español (para no repetir un aviso que Claudia dice justo después)
+  function espanol(texto) {
+    texto = String(texto || '').trim();
+    if (texto.indexOf('｜') >= 0) return texto.split('｜').pop().trim();
+    const ls = texto.split('\n').map(x => x.trim()).filter(Boolean);
+    if (ls.length >= 3 && esJa(ls[0]) && esRomaji(ls[1])) return ls.slice(2).join('\n');
+    return texto;
+  }
+  function bloqueJa(ja, romaji) {
+    const b = nuevo('div', 'ja');
+    conEnlaces(b, ja);
+    if (romaji) b.appendChild(nuevo('span', 'romaji', romaji));
+    return b;
+  }
+  function pintarFrase(texto) {
+    const f = nuevo('div', 'frase');
+    texto = String(texto || '').replace(/\r/g, '').trim();
+    // "japonés｜español" (avisos bilingües, chistes)
+    if (texto.indexOf('\n') < 0 && texto.indexOf('｜') > 0) {
+      const p = texto.split('｜');
+      const es = p.pop().trim(), ja = p.join('｜').trim();
+      if (es) f.appendChild(conEnlaces(nuevo('div', 'ln'), es));
+      if (ja) f.appendChild(bloqueJa(ja, ''));
+      return f;
+    }
+    const li = lista(texto);
+    if (li) {
+      if (li.cab) f.appendChild(conEnlaces(nuevo('div', 'ln titulo'), li.cab));
+      li.items.forEach(x => f.appendChild(conEnlaces(nuevo('div', 'vi'), x)));
+      return f;
+    }
+    const ls = texto.split('\n');
+    for (let i = 0; i < ls.length; i++) {
+      const l = ls[i].trim();
+      if (!l) { if (i && i < ls.length - 1) f.appendChild(nuevo('div', 'vacia')); continue; }
+      // japonés / (romaji) / español  ->  español arriba, japonés y romaji chicos abajo
+      if (esJa(l) && i + 1 < ls.length && esRomaji(ls[i + 1])) {
+        const sig = (ls[i + 2] || '').trim();
+        if (sig && !esJa(sig) && !esRomaji(sig) && !/^[•\-*]\s/.test(sig)) {
+          f.appendChild(conEnlaces(nuevo('div', 'ln'), sig));
+          f.appendChild(bloqueJa(l, ls[i + 1].trim()));
+          i += 2;
+        } else {
+          f.appendChild(bloqueJa(l, ls[i + 1].trim()));
+          i += 1;
+        }
+        continue;
+      }
+      const v = l.match(/^[•\-*]\s+(.*)$/);
+      if (v) { f.appendChild(conEnlaces(nuevo('div', 'vi'), v[1])); continue; }
+      const titulo = i === 0 && ls.length > 1 && /^[•\-*]\s/.test((ls[1] || '').trim());
+      f.appendChild(conEnlaces(nuevo('div', titulo ? 'ln titulo' : 'ln'), l));
+    }
+    return f;
+  }
+
+  // ---- separadores ----
+  function separadorDia(t) {
+    const d = new Date(t * 1000), clave = d.toDateString();
+    if (clave === ultimoDia) return false;
+    ultimoDia = clave; ultima = null;
+    const hoy = new Date().toDateString(), ayer = new Date(Date.now() - 864e5).toDateString();
+    const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const fecha = dosD(d.getDate()) + '-' + dosD(d.getMonth() + 1);
+    charla.appendChild(nuevo('div', 'dia', clave === hoy ? T('Hoy · ') + fecha : clave === ayer ? T('Ayer · ') + fecha
+      : T(dias[d.getDay()]) + ' ' + fecha + (d.getFullYear() !== new Date().getFullYear() ? '-' + d.getFullYear() : '')));
+    return true;
+  }
+  function separadorPausa(dt) {
+    const min = Math.round(dt / 60), h = Math.floor(min / 60);
+    const txt = h ? h + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '') : min + ' min';
+    charla.appendChild(nuevo('div', 'pausa', txt + ' ' + T('después')));
+    ultima = null;
+  }
+  function textoHora(u) {
+    const a = hora(u.t0), b = hora(u.t);
+    return (u.rol === 'tu' && u.origen === 'celular' ? T('desde el celular · ') : '') + (a === b ? a : a + ' – ' + b);
+  }
+
+  function agregar(m) {
+    const n = Number(m.n) || 0;
+    if (n && n <= ultimoN) return;
+    if (n) ultimoN = n;
+    const t = Number(m.t) || Date.now() / 1000, texto = String(m.texto || '');
+    const rol = m.rol === 'tu' ? 'tu' : m.rol === 'aviso' ? 'aviso' : 'miku';
+    const pj = rol === 'miku' ? (m.pj || 'miku') : '', origen = rol === 'tu' ? (m.origen || 'pc') : '';
+    vacio.style.display = 'none';
+    const antT = ultimoT;
+    ultimoT = t;
+    if (!separadorDia(t) && antT && t - antT > PAUSA_S) separadorPausa(t - antT);
+    // Claudia dice en voz alta el aviso que acaba de llegar: ya está en pantalla, no se repite
+    if (rol === 'aviso') {
+      avisosRecientes = avisosRecientes.filter(a => t - a.t < REPETIDO_S);
+      avisosRecientes.push({ t, es: espanol(texto) });
+    } else if (rol === 'miku' && avisosRecientes.some(a => t - a.t < REPETIDO_S && a.es === espanol(texto))) return;
+    const mismo = ultima && ultima.rol === rol && ultima.pj === pj && ultima.origen === origen;
+    // el mismo sigue hablando enseguida: se suma a la burbuja anterior
+    if (mismo && rol !== 'aviso' && t - ultima.t < JUNTAR_S) {
+      ultima.frases.appendChild(pintarFrase(texto));
+      ultima.t = t; ultima.horaEl.textContent = textoHora(ultima);
+      return;
+    }
+    const turno = nuevo('div', 'turno ' + rol + (mismo ? ' sigue' : ''));
+    const cab = nuevo('div', 'cab');
+    if (!mismo) cab.appendChild(nuevo('span', 'quien', rol === 'tu' ? T('Tú') : rol === 'aviso' ? T('Aviso') : nombrePj(pj)));
+    const horaEl = nuevo('span', 'hora');
+    cab.appendChild(horaEl);
+    const burbuja = nuevo('div', 'm ' + rol + (origen === 'celular' ? ' cel' : ''));
+    const frases = nuevo('div', 'frases');
+    frases.appendChild(pintarFrase(texto));
+    burbuja.appendChild(frases);
+    if (Array.isArray(m.enlaces) && m.enlaces.length) {
+      const caja = nuevo('div', 'enlaces');
+      m.enlaces.forEach(e => { if (e && /^https?:\/\//i.test(e.url || '')) caja.appendChild(enlace('🔗 ' + (e.texto || e.url), e.url)); });
+      if (caja.childNodes.length) burbuja.appendChild(caja);
+    }
+    turno.appendChild(cab); turno.appendChild(burbuja);
+    charla.appendChild(turno);
+    ultima = { rol, pj, origen, t, t0: t, frases, horaEl, es: espanol(texto) };
+    horaEl.textContent = textoHora(ultima);
+    const turnos = charla.querySelectorAll('.turno');
+    if (turnos.length > MAX_TURNOS) {
+      // quita el turno más viejo y los separadores que queden sueltos arriba
+      turnos[0].remove();
+      while (charla.children[1] && !charla.children[1].classList.contains('turno')
+             && charla.children[2] && !charla.children[2].classList.contains('turno')) charla.children[1].remove();
+    }
+  }
+  // lista = mensajes (viejos primero); todo = true -> volver a pintar desde cero (al abrir o si el archivo rotó)
+  function recibir(lista, todo) {
+    const estabaAbajo = todo || cercaDelFinal();
+    if (todo) {
+      charla.querySelectorAll('.turno, .dia, .pausa').forEach(e => e.remove());
+      ultimoN = 0; ultimoDia = ''; ultimoT = 0; ultima = null; avisosRecientes = []; vacio.style.display = '';
+    }
+    lista.forEach(agregar);
+    if (estabaAbajo) bajar(); else if (lista.length) btnAbajo.style.display = 'block';
+  }
+  function personaje(pj) {
+    pjActual = pj || 'miku';
+    document.documentElement.dataset.pj = pjActual;
+    document.getElementById('titulo').textContent = T('Historial con ') + nombrePj(pjActual);
+  }
+  charla.addEventListener('scroll', () => { if (cercaDelFinal()) btnAbajo.style.display = 'none'; });
+  btnAbajo.addEventListener('click', bajar);
+  document.getElementById('cerrar').addEventListener('click', () => H.cerrar());
+  btnFijar.addEventListener('click', () => H.fijar(!fijado));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') H.cerrar(); });
+  H.alMensajes(recibir);
+  H.alPersonaje(personaje);
+  H.alFijado(si => { fijado = si; btnFijar.classList.toggle('si', si); btnFijar.title = si ? T('Siempre encima: sí (clic para quitar)') : T('Siempre encima: no (clic para fijar)'); });
+  traducir();
+  personaje('miku');
+</script>
+</body>
+</html>

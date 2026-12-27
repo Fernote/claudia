@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Claudia (Claudia) - control de Brave",
+  "short_name": "Claudia Brave",
+  "version": "1.0.8",
+  "description": "Extension privada de Claudia/Claudia. Solo recibe ordenes de Claudia en este PC (mensajeria nativa). No se publica.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAih+o+IdlY70Dn973+ibFMYSgaFhXJoNfR3EMhU/zBKb2MVwytPWBSysmjBONDNP1uUkRe3IwJ35OthOYgf8fIvMjsoE2l5n3/JcfyXI49QCuUnpPjs/uMgN/gepfTuLTJRDpv6nMYRkHjGSYdEq3S4XYnPshEetNQFNhEUH1hczoWqNcpdrOWRlcb/06CWECccw7FPXazHV0IltdfA+uVmzvTs/sSble3vWY59/kz/5AD1StPf16LwFzLnQdO+w3bqGgm19KvsiMLxE92Z4QNkdh5i07Xs+1Tw1r92xzHiuz57kMH0rllV0+cwOLIhJpllvI15nLOoZozm2q1QVSRwIDAQAB",
+  "minimum_chrome_version": "116",
+  "background": {"service_worker": "background.js"},
+  "permissions": ["tabs", "scripting", "nativeMessaging", "alarms", "storage", "system.display"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "icons": {"128": "icono128.png"}
+}

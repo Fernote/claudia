@@ -1,0 +1,86 @@
+# Dependencias de Claudia (segun los imports reales del codigo en esta carpeta).
+# Instalar con:  pip install -r requirements.txt
+# No lleva versiones fijas para no forzar una que no tengas; si algo falla,
+# instala la version estable mas nueva de ese paquete.
+# Nota: los modulos que empiezan con mayuscula distinta al nombre de pip se indican entre parentesis.
+
+# --- Base / sistema ---
+requests
+psutil
+certifi
+
+# --- Interfaz, camara e imagen ---
+Pillow            # (PIL)
+opencv-python     # (cv2)
+numpy
+scipy
+mediapipe
+pygame
+glfw
+PyOpenGL          # (OpenGL)
+
+# --- Windows (control del PC, volumen, ventanas, teclado) ---
+pywin32           # (win32api, win32com, win32gui, win32ui, win32clipboard)
+comtypes
+pycaw
+
+# --- Google Calendar (OAuth) ---
+google-api-python-client   # (googleapiclient)
+google-auth                # (google.*)
+google-auth-httplib2       # (google_auth_httplib2)
+google-auth-oauthlib       # (google_auth_oauthlib)
+httplib2
+icalendar
+recurring-ical-events      # (recurring_ical_events)
+
+# --- Voz: reconocimiento y sintesis ---
+faster-whisper    # (faster_whisper)
+av<19.1            # 19.1 no es compatible con faster-whisper 1.2.1
+sounddevice
+soundfile
+soundcard
+edge-tts          # (edge_tts)
+piper-tts         # (piper)
+sherpa-onnx       # (sherpa_onnx)
+openwakeword
+onnxruntime
+torch
+
+# --- Discord y hogar (luces) ---
+discord.py        # (discord)
+tinytuya
+
+# --- Musica y contenido web ---
+ytmusicapi
+yt-dlp            # (yt_dlp)
+trafilatura
+xlrd
+
+# --- MCP (servidor del PC) ---
+mcp
+
+# --- Opcionales (solo si usas esas funciones; pueden requerir compilar o ser de Windows) ---
+# pywebrtc-audio   # (pywebrtc_audio) cancelacion de eco; en Windows a veces lo bloquea Smart App Control
+# davey            # (davey) voz de Discord
+# speexdsp         # (speexdsp) cancelacion de eco alternativa; no trae rueda para Windows
+# live2d           # (live2d) avatar 2D
+# winrt            # (winrt.*) camara/medios de Windows; requiere los paquetes winrt-Windows.* que uses
+
+# --- Necesarias para arrancar ---
+webrtcvad-wheels   # (webrtcvad)
+keyboard
+pystray
+rapidfuzz
+pyttsx3
+pykakasi
+cryptography
+winrt-runtime
+winrt-Windows.Data.Pdf
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections
+winrt-Windows.Globalization
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Media.Control
+winrt-Windows.Media.Ocr
+winrt-Windows.Storage
+winrt-Windows.Storage.Streams

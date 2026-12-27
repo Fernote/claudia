@@ -1,0 +1,9 @@
+{
+  "name": "com.claudia.asistente",
+  "description": "Puente de Claudia/Claudia con su extension privada de Brave",
+  "path": "ruta\\a\\claudia_host.bat",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://cbfdgbinejbpodbkncajenkanjjjlodo/"
+  ]
+}

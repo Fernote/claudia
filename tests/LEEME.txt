@@ -1,0 +1,25 @@
+Pruebas basicas de Claudia / Claudia
+===================================
+
+Se corren desde la carpeta del proyecto (C:\Claudia-publico):
+
+    venv\Scripts\python.exe -m unittest discover -s tests -v
+
+o con pytest:
+
+    venv\Scripts\python.exe -m pytest tests -q
+
+Que revisan:
+- test_personajes.py : los paquetes de personaje (personajes_paquetes.py).
+- test_paquete_miku.py : carga un paquete REAL (Miku, de Claudia-dlc) copiado a personajes\.
+- test_rutas_voz.py  : frases de voz tipicas -> su destino (correo, Slack, calendario, agendar, tareas,
+                       temporizador, musica, control del PC, personajes, personalidades, muda, apagate).
+- test_voz.py        : sintetiza a archivo (edge-tts) -> transcribe con faster-whisper local -> detector
+                       de la palabra "claudia". Sin microfono ni parlantes (se salta si no hay red/modelo).
+- test_primer_arranque.py : primer arranque con respuestas simuladas (no toca el config.json real).
+- test_sin_cuentas.py : sin cuentas conectadas, Google/Gmail/Slack dan estado claro y no lanzan errores.
+- test_reglas.py     : que existan README/CONFIGURE/CONFIGURAR/CREDITS/PRIVACY/CHARACTERS y las reglas del .gitignore.
+- test_compila.py    : que TODO compile (cada .py con py_compile y cada .js del avatar con node --check).
+
+No necesitan GPU ni microfono. test_compila usa node solo si esta instalado (si no, se salta).
+test_voz usa edge-tts (necesita internet) y un modelo faster-whisper en modelos\ (si faltan, se salta).

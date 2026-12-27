@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Claudia</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ EMPAREJAR ============ -->
+<section id="p-emparejar" class="pantalla">
+  <div class="emp-cabeza">
+    <img class="emp-claudia" src="https://claudia.app/chibi/claude/saludo_1.png?w=360" alt="">
+    <h1>¡Hola! Conectemos con tu PC</h1>
+  </div>
+  <ol class="pasos">
+    <li>En el PC dile a Claudia: <b>“Claudia, conecta mi celular”</b>.</li>
+    <li>Claudia te mostrará una <b>dirección</b> y un <b>código de 6 números</b>.</li>
+    <li>Escríbelos aquí abajo y toca <b>Conectar</b>.</li>
+  </ol>
+  <label class="campo">Dirección del PC
+    <input id="e-dir" placeholder="192.168.1.10:5060" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false">
+  </label>
+  <label class="campo">Código
+    <input id="e-cod" class="codigo" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="off">
+  </label>
+  <button id="e-btn" class="btn principal grande">Conectar</button>
+  <p id="e-msg" class="msg"></p>
+  <p class="nota">El celular y el PC deben estar en el mismo Wi-Fi (o los dos con Tailscale).</p>
+</section>
+
+<!-- ============ CLAUDIA (principal) ============ -->
+<section id="p-claudia" class="pantalla">
+  <header class="barra">
+    <div id="chip-red" class="chip"><span class="punto"></span><span id="chip-txt">Buscando…</span></div>
+    <div id="chip-fase" class="fase oculto"><span class="fase-ico"></span><span id="fase-txt"></span></div>
+  </header>
+
+  <div id="despertar-caja" class="despertar oculto">
+    <button id="btn-despertar" class="btn principal">Encender a Claudia</button>
+    <div id="despertar-msg" class="despertar-msg"></div>
+  </div>
+
+  <div id="escena">
+    <div class="halo"></div>
+    <div id="globo" class="globo oculto"><div id="globo-txt"></div></div>
+    <img id="chibi" alt="Claudia">
+    <img id="chibi2" alt="Claude" hidden>
+    <div id="sombra"></div>
+  </div>
+
+  <div id="charla" aria-live="polite">
+    <div id="vacio" class="vacio">Aquí aparecerá lo que hablen. Mantén apretado el micrófono para hablarle o escríbele abajo.</div>
+  </div>
+
+  <div id="sino" class="oculto">
+    <!-- los botones los arma app.js (pintarOpciones) según "opciones" del evento pregunta (30-10) -->
+    <button class="btn si" data-r="sí">Sí</button>
+    <button class="btn no" data-r="no">No</button>
+  </div>
+
+  <div id="abajo">
+    <form id="entrada" action="#" autocomplete="off">
+      <input id="txt" placeholder="Escríbele a Claudia…" enterkeyhint="send" autocomplete="off">
+      <button id="enviar" type="submit" class="redondo" aria-label="Enviar">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </form>
+    <div id="mic-zona">
+      <div id="mic-ayuda">Mantén apretado para hablar</div>
+      <button id="mic" aria-label="Mantén apretado para hablar">
+        <span class="onda"></span><span class="onda o2"></span>
+        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+      </button>
+      <button id="callar" class="redondo chico oculto" aria-label="Callar a Claudia">
+        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MÁS (1.22, 26-11): lo que no cabe en la barra de abajo, en tarjetas grandes de 2 columnas ============ -->
+<section id="p-mas" class="pantalla">
+  <h1 class="titulo">Más</h1>
+  <p class="sub">Todo lo demás de Claudia. Toca una tarjeta.</p>
+  <div class="mas-rejilla" id="mas-rejilla">
+    <button class="mas-tarjeta" data-ir="botones"><span class="ico">🎛️</span><span class="nom">Botones</span><small>Música, volumen, YouTube, PC</small></button>
+    <button class="mas-tarjeta" data-ir="personaje"><span class="ico">🎭</span><span class="nom">Personaje</span><small>Personaje, personalidad y disfraz</small></button>
+    <button class="mas-tarjeta" data-ir="luces"><span class="ico">💡</span><span class="nom">Luces</span><small>Prender, colores y escenas</small></button>
+    <button class="mas-tarjeta" data-ir="aire"><span class="ico">❄️</span><span class="nom">Aire</span><small>Aire de la habitación</small></button>
+    <!-- 26-12: tarjeta "Tele" quitada: la app ya no controla televisores (sin pantalla, sin botones ni código). -->
+    <!-- 1.31 (02-12): tarjeta "Ventilador" (infrarrojo) quitada de Más: nunca se configuró. La pantalla #p-vent y su
+         código siguen en la app (sin entrada); para volver a mostrarla, reponer su tarjeta (data-ir vent) desde el
+         respaldo (respaldo en respaldos\antes_temporizador_aire_20261202\index.html). -->
+    <button class="mas-tarjeta" data-ir="pc"><span class="ico">🖥️</span><span class="nom">PC</span><small>Uso, discos y música</small></button>
+    <button class="mas-tarjeta" data-ir="ofertas"><span class="ico">🏷️</span><span class="nom">Ofertas</span><small>Lo que Claudia vigila</small></button>
+    <button class="mas-tarjeta" data-ir="consolas"><span class="ico">💻</span><span class="nom">Consolas</span><small>Claude Code del PC</small></button>
+    <button class="mas-tarjeta" data-ir="control"><span class="ico">🖱️</span><span class="nom">Touchpad</span><small>Teclado y mouse del PC</small></button>
+    <button class="mas-tarjeta" data-ir="archivos"><span class="ico">📁</span><span class="nom">Archivos</span><small>Pasar fotos y archivos celular ↔ PC</small></button>
+    <button class="mas-tarjeta" data-ir="dieta"><span class="ico">🥗</span><span class="nom">Dieta</span><small>Calorías, comidas, plan y peso</small></button>
+    <button class="mas-tarjeta" data-ir="ajustes"><span class="ico">⚙️</span><span class="nom">Ajustes</span><small>Conexión, permisos y tamaño</small></button>
+  </div>
+</section>
+
+<!-- ============ BOTONES (desde la 1.22 dentro de "Más"; sin tele, ventilador, personaje, bailes ni luces) ============ -->
+<section id="p-botones" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Botones rápidos</h1>
+  <p class="sub">Cosas del PC con un toque. Claudia te responde abajo.</p>
+  <div id="grupos"></div>
+</section>
+
+<!-- ============ PERSONAJE (1.22): grupos Personaje, Personalidad y Disfraz de GET /acciones ============ -->
+<section id="p-personaje" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Personaje</h1>
+  <p class="sub">Cambia de personaje, de personalidad o de ropa. El disfraz es del personaje que esté puesto.</p>
+  <div id="grupos-personaje"></div>
+</section>
+
+<!-- ============ LUCES (1.22): luces de la habitación (+ las de la gráfica) de GET /acciones, por el camino de la voz ============ -->
+<section id="p-luces" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Luces</h1>
+  <p class="sub">Las luces de la habitación. Claudia lo hace igual que si se lo dijeras.</p>
+  <div id="grupos-luces"></div>
+</section>
+
+<!-- ============ AIRE (1.23, 28-11): aire de la habitación por el PC (GET /aire, POST /aire/orden; aire_celular.py) ============ -->
+<section id="p-aire" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Aire</h1>
+  <p class="sub">El aire de la habitación. Claudia no habla con estos botones: la respuesta sale aquí.</p>
+  <div id="aire-aviso" class="pc-aviso oculto"></div>
+
+  <div class="tarjeta aire-estado" id="aire-tarjeta">
+    <div class="aire-temps">
+      <div><b id="aire-objetivo">—</b><small>pedida</small></div>
+      <div><b id="aire-pieza">—</b><small>en la habitación</small></div>
+    </div>
+    <div class="aire-txt" id="aire-txt">Cargando…</div>
+    <button class="btn grande ancho" id="aire-power">⏻ Prender</button>
+    <!-- 1.37 (04-12): sleep del aparato (orden sleep/sleep_off) y Enfriar rápido (orden rapido, = "Claudia, enfría rápido") -->
+    <div class="aire-chips aire-extra">
+      <button class="aire-chip" id="aire-sleep">😴 Sleep</button>
+      <button class="aire-chip" id="aire-rapido">⚡ Enfriar rápido</button>
+    </div>
+    <p class="nota" id="aire-extra-nota">Sleep: el modo sleep del aire (solo en frío). Enfriar rápido: frío al mínimo y velocidad alta, y lo apaga solo al rato (15 min).</p>
+    <div class="aire-dijo" id="aire-dijo"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Temperatura</h2>
+    <div class="aire-temp">
+      <button class="redondo" id="aire-menos" aria-label="Bajar un grado">−</button>
+      <b id="aire-temp-val">—</b>
+      <button class="redondo" id="aire-mas" aria-label="Subir un grado">+</button>
+    </div>
+    <p class="nota" id="aire-temp-nota"></p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Modo</h2>
+    <div class="aire-chips">
+      <button class="aire-chip" data-aire-modo="frio">❄️ Frío</button>
+      <button class="aire-chip" data-aire-modo="ventilador">🌀 Ventilador</button>
+    </div>
+    <h2 class="aire-h2">Velocidad</h2>
+    <div class="aire-chips">
+      <button class="aire-chip" data-aire-vel="baja">🐢 Baja</button>
+      <button class="aire-chip" data-aire-vel="alta">💨 Alta</button>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Apagar con temporizador</h2>
+    <!-- 1.31 (02-12): elegir/cambiar los minutos, quitarlo y ver "se apaga a las HH:MM (quedan X)" en vivo -->
+    <p class="aire-timer-txt" id="aire-timer-txt">Sin temporizador.</p>
+    <div class="aire-chips cuatro">
+      <button class="aire-chip" data-aire-timer="30">30 min</button>
+      <button class="aire-chip" data-aire-timer="60">1 h</button>
+      <button class="aire-chip" data-aire-timer="120">2 h</button>
+      <button class="aire-chip" data-aire-timer="240">4 h</button>
+    </div>
+    <div class="aire-chips aire-timer-ajuste">
+      <button class="aire-chip" id="aire-timer-menos">− 15 min</button>
+      <button class="aire-chip" id="aire-timer-mas">+ 15 min</button>
+    </div>
+    <button class="btn ancho" id="aire-timer-quitar">✖ Quitar el temporizador</button>
+    <p class="nota" id="aire-timer-nota">Solo APAGA el aire: nunca lo prende ni lo enfría. Lo lleva el PC, así que sigue aunque cierres la app o se reinicie Claudia, y se quita solo si apagas el aire antes. Ojo: si apagas el PC antes de la hora, el aire NO se apaga solo. Para eso usa el temporizador del control remoto o una programación en Smart Life.</p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Automático</h2>
+    <label class="interruptor" id="aire-noche-l">
+      <span>De noche<small id="aire-noche-sub">De 23 a 9 Claudia lo maneja sola y en silencio: frío suave si hace calor, ventilador bajo si refresca. Nunca lo apaga.</small></span>
+      <input type="checkbox" id="aire-noche"><i></i>
+    </label>
+    <label class="interruptor" id="aire-dia-l">
+      <span>De día<small>Lo prende en frío si hace calor y estás en el PC, y lo apaga si no hay nadie.</small></span>
+      <input type="checkbox" id="aire-dia"><i></i>
+    </label>
+    <p class="nota" id="aire-resumen"></p>
+  </div>
+  <p class="nota" id="aire-hora"></p>
+</section>
+
+<!-- ============ CONSOLAS (1.24, 29-11): las consolas de Claude Code abiertas en el PC (consolas_celular.py) ============ -->
+<section id="p-consolas" class="pantalla">
+  <div id="cs-lista-v">
+    <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+    <h1 class="titulo">Consolas</h1>
+    <p class="sub">Las consolas de Claude Code abiertas en el PC. Toca una para verla y escribirle.</p>
+    <div id="cs-aviso" class="pc-aviso oculto"></div>
+    <div id="cs-bloqueo" class="tarjeta cs-bloqueo oculto">
+      <p>🔒 Para ver las consolas confirma que eres tú.</p>
+      <button class="btn principal grande ancho" id="cs-desbloquear">Desbloquear con huella o PIN</button>
+    </div>
+    <!-- 1.27 (30-11): abrir una consola nueva en el PC (misma lista que "abre Claude Code del trabajo" + Claudia) -->
+    <button class="btn ancho cs-abrir-btn" id="cs-abrir-btn">➕ Abrir consola</button>
+    <div id="cs-abrir" class="tarjeta cs-abrir oculto">
+      <b>Abrir una consola nueva en el PC</b>
+      <p class="nota" id="cs-abrir-nota">Cargando…</p>
+      <div id="cs-abrir-lista"></div>
+    </div>
+    <!-- 1.39 (15-12): "🔑 Pase libre": la clave del celular levanta 10 min los límites de las consolas con un juego
+         abierto. La clave NO se guarda en ninguna parte: se borra del campo al enviarla y solo viaja una vez al PC. -->
+    <div id="cs-pase" class="tarjeta cs-pase">
+      <b>🔑 Pase libre</b>
+      <p class="nota" id="cs-pase-nota">Con un juego abierto, la clave del celular levanta por 10 minutos los límites de las consolas (escribir, teclas y abrir).</p>
+      <div class="cs-pase-fila">
+        <input id="cs-pase-clave" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" maxlength="64" placeholder="Clave de pase libre" aria-label="Clave de pase libre">
+        <button class="btn principal" id="cs-pase-btn">Activar</button>
+      </div>
+      <p class="nota cs-pase-estado" id="cs-pase-estado"></p>
+      <div id="cs-pase-aviso" class="pc-aviso oculto"></div>
+    </div>
+    <div id="cs-lista"></div>
+    <p class="nota" id="cs-nota"></p>
+  </div>
+  <div id="cs-ver-v" class="oculto">
+    <div class="cs-cab">
+      <button class="volver" id="cs-atras" aria-label="Volver a la lista">‹ Consolas</button>
+      <div class="cs-nombre"><b id="cs-titulo">—</b><small id="cs-estado"></small></div>
+      <button class="cs-letra" id="cs-letra-menos" aria-label="Letra más chica">A−</button>
+      <button class="cs-letra" id="cs-letra-mas" aria-label="Letra más grande">A+</button>
+      <button class="cs-letra" id="cs-ajustar" aria-label="Cortar las líneas largas de la pantalla">↩</button>
+    </div>
+    <div class="cs-pestanas">
+      <button data-cs-p="charla" class="activo">💬 Charla</button>
+      <button data-cs-p="pantalla">🖥️ Pantalla</button>
+      <button data-cs-p="foto">📷 Foto</button>
+      <button data-cs-p="estado">📋 Estado</button>
+    </div>
+    <div id="cs-espera" class="cs-espera oculto">
+      <div>⏳ Esperando tu respuesta</div>
+      <div class="cs-teclas">
+        <button data-cs-tecla="1">1</button><button data-cs-tecla="2">2</button><button data-cs-tecla="3">3</button>
+        <button data-cs-tecla="esc">Esc</button><button data-cs-tecla="enter">Enter</button>
+        <button data-cs-tecla="arriba">↑</button><button data-cs-tecla="abajo">↓</button><button data-cs-tecla="espacio">Espacio</button>
+        <button data-cs-tecla="tab">Tab</button><button id="cs-ver-cuadro">🖥️ Ver</button>
+      </div>
+      <div id="cs-espera-ayuda" class="cs-espera-ayuda oculto">Pregunta con opciones: ↑ ↓ para moverte y Enter para elegir. En las de varias: Espacio marca, luego ↓ hasta “Submit” y Enter. Tab cambia de pregunta; Esc cancela. Mira el cuadro en 🖥️ Pantalla para ver dónde estás.</div>
+    </div>
+    <div id="cs-charla" class="cs-caja"></div>
+    <pre id="cs-pantalla" class="cs-caja oculto"></pre>
+    <div id="cs-foto-v" class="cs-caja oculto">
+      <label class="interruptor"><span>Refrescar sola cada 2 segundos</span><input type="checkbox" id="cs-foto-auto"><i></i></label>
+      <button class="btn ancho" id="cs-foto-btn">📷 Ver pantalla</button>
+      <p class="nota" id="cs-foto-nota">Foto solo de la ventana de esta consola.</p>
+      <img id="cs-foto" alt="Pantalla de la consola" class="oculto">
+    </div>
+    <div id="cs-estado-v" class="cs-caja oculto"><p class="nota">Cargando…</p></div>   <!-- 1.25 (30-11): pestaña Estado -->
+    <div class="cs-escribir">
+      <button id="cs-modo" class="cs-modo" aria-label="Cambiar cómo se envía">⌨️</button>
+      <textarea id="cs-txt" rows="1" maxlength="1500" placeholder="Escribe a la consola…"></textarea>
+      <button id="cs-enviar" class="redondo" aria-label="Enviar">➤</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TECLADO Y MOUSE (1.34, 02-12): el celular como touchpad y teclado del PC (control_remoto.py) ============ -->
+<section id="p-control" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Teclado y mouse</h1>
+  <p class="sub">Usa el celular como touchpad y teclado del PC. Tú mueves y escribes; Claudia solo lo transmite.</p>
+  <div id="ct-aviso" class="pc-aviso oculto"></div>
+  <div id="ct-inicio" class="tarjeta">
+    <p class="nota" id="ct-nota">Cargando…</p>
+    <button class="btn principal grande ancho" id="ct-conectar">🔒 Conectar con tu huella</button>
+    <p class="nota">Se cierra solo tras 5 minutos sin usarlo. Con un juego abierto no funciona (el antitrampas lo detecta).</p>
+  </div>
+  <div id="ct-panel" class="oculto">
+    <div class="ct-cab">
+      <span id="ct-estado" class="ct-estado">Conectando…</span>
+      <button class="btn rojo" id="ct-terminar">Terminar</button>
+    </div>
+    <div id="ct-pad" class="ct-pad" aria-label="Touchpad">
+      <span class="ct-ayuda">1 dedo: mover · deslizar arriba/abajo: rueda · toque: clic · 2 dedos: clic derecho y rueda · doble toque y mantener: arrastrar</span>
+    </div>
+    <div class="ct-clics">
+      <button id="ct-izq" class="btn">Clic izq.</button>
+      <button id="ct-medio" class="btn ct-medio" aria-label="Clic del medio">•</button>
+      <button id="ct-der" class="btn">Clic der.</button>
+    </div>
+    <div class="ct-escribir">
+      <input id="ct-txt" type="text" maxlength="500" autocomplete="off" placeholder="Escribe aquí y toca ➤">
+      <button id="ct-enviar" class="redondo" aria-label="Escribir en el PC">➤</button>
+    </div>
+    <div class="ct-teclas" id="ct-teclas">
+      <button data-ct-k="enter">⏎ Enter</button><button data-ct-k="borrar">⌫ Borrar</button>
+      <button data-ct-k="tab">Tab</button><button data-ct-k="esc">Esc</button>
+      <button data-ct-k="izquierda">←</button><button data-ct-k="arriba">↑</button>
+      <button data-ct-k="abajo">↓</button><button data-ct-k="derecha">→</button>
+      <button data-ct-k="espacio">Espacio</button><button data-ct-k="suprimir">Supr</button>
+      <button data-ct-k="win">⊞ Win</button><button data-ct-x="alt+tab">Alt+Tab</button>
+      <button data-ct-x="ctrl+c">Ctrl+C</button><button data-ct-x="ctrl+v">Ctrl+V</button>
+      <button data-ct-x="ctrl+x">Ctrl+X</button><button data-ct-x="ctrl+z">Ctrl+Z</button>
+      <button data-ct-x="ctrl+a">Ctrl+A</button><button data-ct-x="win+d">Escritorio</button>
+      <button data-ct-k="vol_menos">🔉</button><button data-ct-k="vol_mas">🔊</button>
+      <button data-ct-k="play">⏯</button><button data-ct-x="win+l">🔒 Bloquear</button>
+    </div>
+    <label class="ct-sens">Sensibilidad <input type="range" id="ct-sens" min="0.5" max="4" step="0.1" value="1.6"> <b id="ct-sens-v">1.6</b></label>
+  </div>
+</section>
+
+<!-- ============ VENTILADOR (1.22: antes dentro de Botones) ============ -->
+<section id="p-vent" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <!-- 15-11 (1.12): ventilador de torre por el infrarrojo del celular (señal que se busca una vez; desde la 1.13 también sin el PC) -->
+  <div class="grupo" id="g-vent">
+    <h2>Ventilador (infrarrojo del celular)</h2>
+    <div id="vent-busca" class="tarjeta vb oculto">
+      <div class="vb-tit" id="vb-tit">Buscando la señal…</div>
+      <div class="vb-barra"><i id="vb-barra"></i></div>
+      <div class="vb-txt" id="vb-txt"></div>
+      <!-- 16-11 (1.13): la búsqueda también corre DENTRO de la app (sin el PC): quién la hace y la pausa entre señales -->
+      <div class="vb-quien" id="vb-quien"></div>
+      <div class="vb-paso" id="vb-paso"><span>Pausa entre señales:</span>
+        <button class="vb-chip" data-vpaso="2000">2 s</button><button class="vb-chip" data-vpaso="3000">3 s</button><button class="vb-chip" data-vpaso="5000">5 s</button>
+      </div>
+      <button class="vb-grande" data-vorden="se_movio" id="vb-movio">¡Se movió!</button>
+      <div class="vb-fila">
+        <button class="btn" data-vorden="si" id="vb-si">Sí</button>
+        <button class="btn" data-vorden="no" id="vb-no">No</button>
+        <button class="btn" data-vorden="anterior" id="vb-ant">El anterior</button>
+        <button class="btn" data-vorden="repite" id="vb-rep">Repetir</button>
+        <button class="btn" data-vorden="seguir" id="vb-seguir">Seguir buscando</button>
+        <button class="btn" data-vorden="parar" id="vb-parar">Parar</button>
+      </div>
+    </div>
+    <div class="rejilla" id="vent-botones">
+      <button class="accion" data-vent="power"><span class="ico">🌀</span><span class="nom">Prender/apagar</span></button>
+      <button class="accion" data-vent="velocidad"><span class="ico">💨</span><span class="nom">Velocidad</span></button>
+      <button class="accion" data-vent="giro"><span class="ico">↔️</span><span class="nom">Girar</span></button>
+      <button class="accion" data-vent="temporizador"><span class="ico">⏲️</span><span class="nom">Temporizador</span></button>
+      <button class="accion" data-vent="modo"><span class="ico">🍃</span><span class="nom">Modo</span></button>
+      <button class="accion" data-vent="velocidad_baja"><span class="ico">🐢</span><span class="nom">Más suave</span></button>
+    </div>
+    <button class="btn vb-buscar" id="vent-buscar">🔎 Buscar la señal del ventilador</button>
+    <p class="nota" id="vent-nota">Primero hay que encontrar la señal (una sola vez): toca “Buscar la señal” (funciona aunque el PC esté apagado) o dile a Claudia “busquemos la señal del ventilador”.</p>
+  </div>
+</section>
+
+<!-- ============ PC (1.13, 16-11): GET /pc, solo lectura ============ -->
+<section id="p-pc" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">PC</h1>
+  <p class="sub">Cómo está tu PC ahora. Se lee sin gastar nada y se actualiza cada 5 segundos mientras miras.</p>
+  <div id="pc-aviso" class="pc-aviso oculto"></div>
+
+  <div class="tarjeta">
+    <h2>Uso</h2>
+    <div id="pc-uso" class="pc-uso"><p class="nota">Cargando…</p></div>
+    <p class="nota" id="pc-encendido"></p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Discos</h2>
+    <div id="pc-ssd-aviso" class="pc-rojo oculto"></div>
+    <div id="pc-discos"><p class="nota">Cargando…</p></div>
+    <div id="pc-ssd"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Música</h2>
+    <div id="pc-musica" class="pc-musica"><p class="nota">Cargando…</p></div>
+    <div class="pc-ctrl">
+      <button class="redondo chico" id="pc-ant" aria-label="Canción anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+      <button class="redondo" id="pc-play" aria-label="Pausar o seguir"><svg viewBox="0 0 24 24"><path id="pc-play-ico" d="M8 5v14l11-7z"/></svg></button>
+      <button class="redondo chico" id="pc-sig" aria-label="Siguiente canción"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+    </div>
+    <div class="pc-vol">
+      <button class="btn" id="pc-vol-menos" aria-label="Bajar volumen">−</button>
+      <div class="pc-vol-barra"><i id="pc-vol-barra"></i><span id="pc-vol-txt">Volumen —</span></div>
+      <button class="btn" id="pc-vol-mas" aria-label="Subir volumen">+</button>
+      <button class="btn" id="pc-mudo" aria-label="Silenciar">🔇</button>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Claudia</h2>
+    <div id="pc-claudia"><p class="nota">Cargando…</p></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Claude Code desde el celular</h2>
+    <p class="nota">En el PC escribe <b>/remote-control</b> en Claude Code y aquí verás la sesión.</p>
+    <button class="btn principal ancho" data-abrir-claude>Abrir Claude (control de la terminal)</button>
+  </div>
+  <p class="nota centro" id="pc-hora"></p>
+</section>
+
+<!-- ============ TRABAJO (1.4, 05-11) ============ -->
+<section id="p-trabajo" class="pantalla">
+  <h1 class="titulo">Trabajo</h1>
+  <p class="sub">Entregas, horas y Slack. Se lee del PC sin gastar nada.</p>
+
+  <div class="tarjeta oculto" id="t-semaforo-tarjeta">
+    <h2>Semáforo de proyectos</h2>
+    <div id="t-semaforo"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Entregas</h2>
+    <div id="t-entregas"><p class="nota">Cargando…</p></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Horas</h2>
+    <div id="t-horas"><p class="nota">Cargando…</p></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Pendientes de Slack</h2>
+    <div id="t-slack"><p class="nota">Cargando…</p></div>
+  </div>
+
+  <!-- 19-11 (1.14): lo que esperas de otros (pendientes_info.py) y resúmenes que faltan en el Drive (resumenes_proyectos.py) -->
+  <div class="tarjeta oculto" id="t-esperas-tarjeta">
+    <h2>Esperando de otros</h2>
+    <div id="t-esperas"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Pedirle a Claudia</h2>
+    <p class="nota">Estos botones se los dicen a Claudia (la respuesta sale en la pestaña Claudia). Los marcados con ✦ usan a Claude.</p>
+    <div class="rejilla" id="t-frases"></div>
+  </div>
+
+  <button id="t-recargar" class="btn ancho">Actualizar</button>
+  <p class="nota centro" id="t-hora"></p>
+</section>
+
+<!-- ============ CALENDARIO (1.14, 19-11): GET /calendario + POST /semana/tarea ============ -->
+<section id="p-calendario" class="pantalla">
+  <div class="cal-fijo" id="c-fijo">
+  <div class="cal-cab">
+    <button id="c-ant" class="redondo chico" aria-label="Anterior">‹</button>
+    <div class="cal-tit"><h1 id="c-titulo">Calendario</h1><small id="c-sub">Tu semana de trabajo</small></div>
+    <button id="c-sig" class="redondo chico" aria-label="Siguiente">›</button>
+  </div>
+  <div class="cal-vistas">
+    <!-- 1.17 (21-11): vista Día con sus horas, como la ventana del PC -->
+    <button data-cvista="dia">Día</button>
+    <button data-cvista="semana" class="activo">Semana</button>
+    <button data-cvista="mes">Mes</button>
+    <button id="c-hoy">Hoy</button>
+    <button id="c-recargar" aria-label="Actualizar">↻</button>
+  </div>
+  <div class="cal-barra">
+    <!-- 1.16 (19-11): mostrar u ocultar las tareas que sugiere Claudia (localStorage cal_sugerencias) -->
+    <label class="cal-sug"><input type="checkbox" id="c-sug" checked> ✨ Sugerencias de Claudia</label>
+    <!-- 1.17 (21-11): proyectos de Slack con su color y equipo 👥 + filtros (localStorage cal_tipos / cal_proy_off) -->
+    <button id="c-proyectos" class="cal-pbtn">🎨 Proyectos</button>
+  </div>
+  </div>
+  <div id="c-aviso" class="cal-aviso oculto"></div>
+  <div id="c-cuerpo"><p class="nota">Cargando…</p></div>
+  <p class="nota centro" id="c-hora"></p>
+</section>
+<div id="c-detalle" class="modal oculto"><div class="caja cal-caja" id="c-det-caja"></div></div>
+
+<!-- ============ OFERTAS (1.6, 11-11) ============ -->
+<section id="p-ofertas" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Ofertas</h1>
+  <p class="sub">Lo que Claudia vigila. Agrega un producto con su nombre y Claudia lo busca sola en tiendas de Chile. Toca un precio para abrir la tienda.</p>
+  <div id="o-estado" class="o-estado oculto"></div>
+  <!-- 1.13 (16-11): Mis productos (agregar, modificar, pausar, eliminar y buscar) -->
+  <div class="tarjeta" id="o-mis">
+    <div class="o-cab"><h2 id="o-mis-titulo">Mis productos</h2><button id="o-agregar-abrir">＋ Agregar</button></div>
+    <div id="o-form" class="o-form oculto">
+      <label class="campo">Nombre del producto<input id="o-f-nombre" maxlength="80" autocomplete="off" placeholder="Ej: ventilador de torre Airolite"></label>
+      <label class="campo">Precio máximo (opcional: te aviso si baja de esto)<input id="o-f-precio" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Ej: 150000"></label>
+      <label class="campo">Categoría<select id="o-f-cat"><option value="">Automática</option><option value="Hogar">Hogar</option><option value="PC">PC</option><option value="Juegos">Juegos</option><option value="Otro">Otro</option></select></label>
+      <div class="o-f-bot"><button id="o-f-cancelar" class="btn">Cancelar</button><button id="o-f-guardar" class="btn principal">Agregar</button></div>
+      <p class="nota" id="o-f-nota">Basta con el nombre. Claudia arma sola qué resultados sirven (para no mezclar accesorios ni otros modelos) y lo revisa cada 2 días.</p>
+    </div>
+    <p class="nota" id="o-mis-info"></p>
+  </div>
+  <div id="o-prods"></div>
+  <details id="o-fuentes" class="o-fuentes"><summary>Revisiones por fuente (aires, componentes, Steam)</summary>
+    <div id="o-cats"><p class="nota">Cargando…</p></div>
+  </details>
+  <button id="o-actualizar" class="btn principal ancho">Actualizar todo</button>
+  <p class="nota centro">Las búsquedas con Claude (Haiku) son máximo una cada 10 minutos.</p>
+  <p class="nota centro" id="o-hora"></p>
+</section>
+
+<!-- ============ DIETA (1.36, 04-12): dieta.py del PC. GET /dieta solo lee; POST /dieta/anotar anota una comida ============ -->
+<section id="p-dieta" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Dieta</h1>
+  <p class="sub">Tus calorías de hoy, lo que comiste, el plan de la semana y tu peso. Se lee del PC sin gastar nada.</p>
+  <div id="dt-aviso" class="pc-aviso oculto"></div>
+
+  <div id="dt-apagada" class="tarjeta oculto">
+    <h2>Dieta apagada</h2>
+    <p class="dt-apagada-txt" id="dt-apagada-txt">La dieta está apagada: dile a Claudia 'activemos la dieta'</p>
+  </div>
+
+  <div id="dt-contenido">
+    <div class="tarjeta">
+      <h2>Hoy</h2>
+      <div class="dt-hoy"><b id="dt-kcal">—</b><small id="dt-meta">Cargando…</small></div>
+      <div class="dt-barra"><i id="dt-barra"></i></div>
+      <p class="nota" id="dt-resto"></p>
+      <p class="nota oculto" id="dt-perfil"></p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Anotar comida</h2>
+      <div class="agregar">
+        <input id="dt-texto" maxlength="200" placeholder="Ej.: arroz con pollo y una ensalada" autocapitalize="sentences">
+        <button id="dt-anotar" class="btn principal">Anotar</button>
+      </div>
+      <p class="dt-dijo" id="dt-dijo"></p>
+      <div id="dt-comidas"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Últimos 7 días</h2>
+      <div id="dt-semana" class="dt-semana"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Plan de la semana</h2>
+      <div id="dt-plan"><p class="nota">Cargando…</p></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Peso</h2>
+      <div id="dt-peso"><p class="nota">Cargando…</p></div>
+      <p class="nota">Para anotar tu peso dile a Claudia: <b>“peso 70 kilos”</b>.</p>
+    </div>
+    <p class="nota" id="dt-aviso-pro"></p>
+  </div>
+  <button id="dt-recargar" class="btn ancho">Actualizar</button>
+  <p class="nota centro" id="dt-hora"></p>
+</section>
+
+<!-- ============ ARCHIVOS (1.38, 09-12): pasar archivos celular <-> PC (archivos_celular.py del PC) ============ -->
+<section id="p-archivos" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Archivos</h1>
+  <p class="sub">Fotos, descargas y documentos entre el celular y el PC. En la casa funciona directo; fuera de casa te pide la huella.</p>
+  <div id="ar-aviso" class="pc-aviso oculto"></div>
+  <div class="tarjeta">
+    <h2>📤 Mandar al PC</h2>
+    <p class="nota">Elige uno o varios archivos. Llegan al PC a <b>Descargas\Del celular</b> (nunca se pisa nada).</p>
+    <button id="ar-mandar" class="btn principal ancho">📤 Mandar al PC</button>
+    <p class="nota" id="ar-estado"></p>
+  </div>
+  <div class="tarjeta">
+    <h2>📥 Del PC</h2>
+    <p class="nota">Lo que pongas en el PC en <b>Descargas\Para el celular</b>. Se baja a la carpeta Descargas del teléfono.</p>
+    <div id="ar-lista"></div>
+  </div>
+  <button id="ar-recargar" class="btn ancho">Actualizar</button>
+</section>
+
+<!-- ============ BUZÓN (1.11, 15-11) ============ -->
+<section id="p-buzon" class="pantalla">
+  <h1 class="titulo">Buzón</h1>
+  <p class="sub">Listas y enlaces que te mandan desde el PC. Toca un enlace para abrirlo en el navegador.</p>
+  <div id="b-lista"><p class="nota">Cargando…</p></div>
+  <button id="b-recargar" class="btn ancho">Actualizar</button>
+  <p class="nota centro" id="b-hora"></p>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section id="p-ajustes" class="pantalla">
+  <button class="volver" data-ir="mas" aria-label="Volver a Más">‹ Más</button>
+  <h1 class="titulo">Ajustes</h1>
+
+  <!-- 26-12: idioma de la interfaz (inglés por defecto; español opcional). i18n.js -->
+  <div class="tarjeta" id="t-idioma">
+    <h2>Idioma / Language</h2>
+    <p class="nota">Elige el idioma de la interfaz (por defecto, inglés). La voz no cambia.</p>
+    <div class="seg" id="a-idioma">
+      <button data-idioma="en">English</button>
+      <button data-idioma="es">Español</button>
+    </div>
+  </div>
+
+  <!-- 1.15 (19-11): tamaño de Claudia en la pestaña Claudia (localStorage claudia_tamano / claudia_auto_mini) -->
+  <div class="tarjeta" id="t-tamano">
+    <h2>Claudia en la pantalla</h2>
+    <p class="nota">Tamaño de Claudia arriba de la conversación. Más chica = más espacio para leer.</p>
+    <div class="seg" id="a-tamano">
+      <button data-tam="grande">Grande</button>
+      <button data-tam="normal">Normal</button>
+      <button data-tam="chica">Chica</button>
+      <button data-tam="cabecita">Solo cabecita</button>
+    </div>
+    <label class="interruptor">
+      <span>Achicarla sola al leer<small>Con un mensaje largo o al subir en la conversación queda como cabecita en la esquina. Tócala para agrandarla.</small></span>
+      <input type="checkbox" id="a-automini"><i></i>
+    </label>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Conexión</h2>
+    <div class="fila"><span>PC</span><b id="a-pc">—</b></div>
+    <div class="fila"><span>Estado</span><b id="a-estado">—</b></div>
+    <p class="nota">Direcciones del PC (se prueban en orden: primero la de la casa, después Tailscale).</p>
+    <ul id="a-dirs" class="lista-dirs"></ul>
+    <div class="agregar">
+      <input id="a-nueva" placeholder="Agregar dirección (ej. 100.64.0.5:5060)" autocapitalize="off" spellcheck="false">
+      <button id="a-agregar" class="btn">Agregar</button>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Segundo plano</h2>
+    <label class="interruptor">
+      <span>Mantener conectada en segundo plano<small>Necesario para encontrar el celular aunque la app esté cerrada.</small></span>
+      <input type="checkbox" id="a-servicio"><i></i>
+    </label>
+  </div>
+
+  <div class="tarjeta" id="t-vpn">
+    <h2>VPN (Tailscale)</h2>
+    <p class="nota">En la casa Claudia apaga la VPN (así funcionan el banco y todo lo demás). Fuera de la casa la prende para poder hablar con el PC.</p>
+    <label class="interruptor">
+      <span>Manejar la VPN automáticamente<small id="a-vpn-estado"></small></span>
+      <input type="checkbox" id="a-vpn"><i></i>
+    </label>
+    <label class="interruptor" id="fila-banco">
+      <span>Apagar la VPN mientras uso la app del banco (fuera de la casa)<small>Al salir del banco la vuelve a prender.</small></span>
+      <input type="checkbox" id="a-banco"><i></i>
+    </label>
+    <div class="permiso" id="pm-uso"><span>Acceso al uso<small>Para saber cuándo abres la app del banco. Solo mira qué app está abierta.</small></span><button class="btn">Permitir</button></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Permisos</h2>
+    <div class="permiso" id="pm-notificaciones"><span>Avisos<small>Para la alarma de “encontrar” y los recordatorios.</small></span><button class="btn">Permitir</button></div>
+    <div class="permiso" id="pm-microfono"><span>Micrófono<small>Para hablarle a Claudia.</small></span><button class="btn">Permitir</button></div>
+    <div class="permiso" id="pm-bateria"><span>Batería sin restricciones<small>Para que el teléfono no “duerma” a Claudia y te pueda encontrar.</small></span><button class="btn">Permitir</button></div>
+    <div class="permiso" id="pm-pantalla_completa"><span>Alarma en pantalla completa<small>Para que el botón “Ya lo encontré” salga aunque el celular esté bloqueado.</small></span><button class="btn">Permitir</button></div>
+    <div class="permiso" id="pm-canal_alarma"><span>Aviso “Encontrar mi celular”<small>Debe estar permitido y como urgente, si no la alarma no sale en grande.</small></span><button class="btn">Revisar</button></div>
+    <div class="permiso oculto" id="pm-bloqueo"><span>Mostrar en pantalla de bloqueo (Xiaomi)<small>Activa “Mostrar en pantalla de bloqueo” y “Ventanas emergentes en segundo plano”.</small></span><button class="btn">Permitir</button></div>
+    <p class="nota">En Xiaomi también conviene activar <b>Inicio automático</b>.</p>
+    <button id="a-app" class="btn ancho">Abrir los ajustes de la app</button>
+  </div>
+
+  <!-- 1.33 (02-12): huella para lo muy delicado (Huella.java + huella_celular.py del PC) -->
+  <div class="tarjeta" id="t-huella">
+    <h2>🔒 Huella para lo delicado</h2>
+    <p class="nota">Con tu huella registrada, lo muy delicado que pidas desde la app (confirmar un pago, mover archivos…) se confirma con tu <b>huella</b>: Claudia te muestra qué quiere hacer y tú lo apruebas. Lo prohibido sigue prohibido (contraseñas, datos de tarjeta, otras acciones delicadas…).</p>
+    <div class="fila"><span>Estado</span><b id="a-huella-estado">—</b></div>
+    <p class="nota">Para registrarla: con el celular en el <b>Wi-Fi de la casa</b>, toca el botón, pon tu huella y después responde <b>“sí”</b> a Claudia <b>en el PC</b>.</p>
+    <button id="a-huella-reg" class="btn ancho">Registrar mi huella</button>
+    <button id="a-huella-quitar" class="btn ancho oculto">Quitar la huella</button>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Claude Code desde el celular</h2>
+    <p class="nota">En el PC escribe <b>/remote-control</b> en Claude Code y aquí verás la sesión (en la app de Claude o en claude.ai/code).</p>
+    <button class="btn ancho" data-abrir-claude>Abrir Claude (control de la terminal)</button>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Encontrar mi celular</h2>
+    <p class="nota">Desde el PC di: <b>“Claudia, llama a mi celular”</b>. Suena fuerte aunque esté en silencio y se apaga sola al minuto.</p>
+    <button id="a-probar" class="btn ancho">Probar el sonido (6 segundos, fuerte)</button>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Guardado en el celular</h2>
+    <div class="fila"><span>Imágenes bajadas del PC</span><b id="a-cache">—</b></div>
+    <button id="a-borrar-img" class="btn ancho">Borrar imágenes guardadas</button>
+    <button id="a-borrar-hist" class="btn ancho">Borrar la conversación</button>
+  </div>
+
+  <div class="tarjeta peligro">
+    <h2>Desconectar</h2>
+    <p class="nota">Olvida este PC. Para volver a usar a Claudia tendrás que conectarlo de nuevo con un código.</p>
+    <button id="a-desemparejar" class="btn rojo ancho">Desconectar este celular</button>
+  </div>
+  <p class="nota centro" id="a-version"></p>
+</section>
+
+<!-- 1.22 (26-11): barra con 5 (Claudia, Calendario, Trabajo, Buzón, Más); lo demás en la pantalla "Más" -->
+<nav id="menu" class="oculto">
+  <button data-p="claudia" class="activo"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>Claudia</button>
+  <button data-p="calendario"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM7 12h5v5H7z"/></svg>Calendario</button>
+  <button data-p="trabajo"><svg viewBox="0 0 24 24"><path d="M10 4h4a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4V6a2 2 0 0 1 2-2zm0 3h4V6h-4z"/></svg>Trabajo</button>
+  <button data-p="buzon"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 12h-4a3 3 0 0 1-6 0H5V5h14z"/></svg>Buzón<span id="marca-buzon" class="marca oculto"></span></button>
+  <button data-p="mas"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Más</button>
+</nav>
+
+<!-- 1.15 (19-11): "Ver completo" de un mensaje largo: pantalla completa, texto seleccionable, Copiar -->
+<div id="lector" class="oculto" role="dialog" aria-label="Mensaje completo">
+  <div class="lector-cab">
+    <h3 id="l-titulo">Mensaje de Claudia<small id="l-hora"></small></h3>
+    <button id="l-copiar" class="btn">Copiar</button>
+    <button id="l-cerrar" class="btn" aria-label="Cerrar">✕</button>
+  </div>
+  <div id="l-texto" class="lector-tx"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal oculto"><div class="caja"><h3 id="m-titulo"></h3><p id="m-texto"></p><div id="m-botones"></div></div></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

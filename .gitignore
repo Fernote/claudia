@@ -1,0 +1,243 @@
+# .gitignore de Claudia / Claude (repositorio PRIVADO)
+# Regla: aquí solo va el CÓDIGO. Nada de claves, datos personales,
+# datos del trabajo, modelos con licencia ni cosas pesadas.
+
+# ---------- 1. Secretos (claves, tokens, credenciales) ----------
+claves/
+# 25-11: archivos del asistente de tinytuya (traen las llaves locales de las luces)
+devices.json
+tinytuya.json
+snapshot.json
+token_google*.json
+credenciales*.json
+*_clave.bin
+*clave*.bin
+*.env
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*token*.txt
+*secret*
+trabajo/clave_cal.txt
+# 25-11: llaves cifradas con DPAPI (secretos.py): cifradas igual no se suben
+*.dpapi
+# (el código que las cifra no tiene secretos: sí se respalda)
+!secretos.py
+!herramientas/secretos_herramienta.py
+!pruebas/prueba_secretos.py
+herramientas/gh/
+# config.json real tiene datos personales: se sube config.ejemplo.json
+config.json
+estado.json
+pc_estado.json
+pc_cache.json
+.claude/settings.local.json
+# datos del navegador interno de Electron (cookies, sesiones)
+avatar3d/datos/
+avatar3d/ajustes.json
+
+# ---------- 2. Licencias que prohíben copiar fuera del PC ----------
+# VRM de Claude (rurune式初音ミク, Booth): prohibido redistribuir
+avatar3d/modelos/
+*.vrm
+# Live2D Claude de muestra (licencia de material gratuito, sin redistribución)
+avatar/claude/
+avatar3d/descarga/
+# voces RVC entrenadas y modelos de Claude (solo uso personal)
+rvc/modelos/
+rvc/modelos_claude/
+rvc/modelos_candidatos/
+rvc/entrenar/
+rvc/hf/
+rvc/torch/
+rvc/tmp/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.onnx.data
+*.gguf
+*.index
+*.npy
+# risas y exclamaciones sacadas de audio de anime (uso personal)
+sonidos/
+# muestras de voz y audios
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.m4a
+*.webm
+*.mp4
+
+# ---------- 3. Datos personales y del trabajo ----------
+memoria/
+proyectos/
+informes/
+notas/
+capturas/
+canciones/
+cache_voz/
+grabaciones_proyecto/
+historial/
+pruebas_diario/
+trabajo/
+avatar3d/capturas/
+herramientas/escritorio/
+herramientas/telemetria/
+herramientas/admin/
+herramientas/pruebas_pantalla/
+herramientas/ventilador_ir/
+res*.txt
+*.docx
+*.xlsx
+*.pdf
+*.sqlite
+*.db
+# datos de pruebas que pueden traer nombres, mensajes o audios
+pruebas/**/datos/
+pruebas/muestras_voz/
+pruebas/optimizar3/
+pruebas/guardia/salidas/
+
+# ---------- 4. Pesados o generados ----------
+venv/
+rvc/venv/
+**/venv/
+herramientas/*_venv/
+herramientas/llm_local/
+herramientas/voicevox/
+herramientas/mangaocr/
+herramientas/camara_modelos/
+herramientas/modelos_rembg/
+herramientas/japones/
+herramientas/wakeword/datos/
+herramientas/wakeword/modelos/
+herramientas/navegador/
+herramientas/espanol_claude/
+modelos/
+node_modules/
+tmp/
+respaldos/
+pipcache/
+openrgb_claudia/
+avatar3d/chibi/**/originales/
+herramientas/wakeword/venv/
+pruebas/camara/fotos/
+pruebas/restos_tmp_*/
+pruebas/guardia/permisos_real/
+pruebas/guardia/permisos_prueba/
+*.lnk
+*.log
+*.log.*
+__pycache__/
+*.pyc
+*.respaldo
+salida/
+*.apk
+*.exe
+*.dll
+*.zip
+*.7z
+
+# ---------- 5. Documentación con datos del trabajo (20-11) ----------
+# Se usan en el PC con datos reales. Al repo va la copia limpia de docs_repo\ (la genera
+# herramientas\exportar_docs_repo.py, que corre subir_a_github.bat antes de cada commit).
+/CLAUDE.md
+/LEEME.txt
+docs/HISTORIAL_TECNICO.md
+consola/CLAUDE.md
+consola/.claude/settings.json
+
+# ---------- 6. Nunca se suben (20-11) ----------
+# Los archivos "pendientes de limpiar" ya se limpiaron (20-11, ver informes\github_preparacion_20261120.md,
+# sección 7) y se suben normalmente. Queda solo esto, excluido PARA SIEMPRE:
+# script de un solo uso para deshacer resumenes aprobadas: está lleno de datos reales de resumenes
+# (nombres, proyectos, rutas). No es parte de Claude; no se limpia, simplemente no se sube nunca.
+herramientas/revertir_resumenes_aprobadas_*.py
+herramientas/resumenes_reglas_desktop_*.py
+herramientas/resumenes_renombrar_*.py
+# 25-11: cuadros del meme "La La La Pi Pi Pi" sacados del video original (uso personal privado: nunca publicar)
+avatar3d/chibi/lalapipi_meme/
+avatar3d/chibi/**/lalapipi_meme/
+avatar3d/chibi/lalapipi_4/
+# 03-12: cuadros de los memes (poses de videos originales; uso personal privado: nunca publicar)
+avatar3d/chibi/memes/
+
+# 25-11: carpetas viejas de D: tras pasar Claude al disco rápido C:\ClaudiaRapido (respaldo, no subir)
+*_viejo_20261125*
+
+# 27-11: perfiles de navegador de pruebas (cookies/caché): nunca subir
+**/perfil_headless/
+
+# 29-11: kit de traspaso por si se pierde Claude (docs/traspaso/ y AGENTS.md): memorias y reglas con datos del trabajo
+# (Proyecto, resumenes, horas). Se queda solo en el PC; nunca subir.
+docs/traspaso/memorias/
+docs/traspaso/
+/AGENTS.md
+
+# 03-12: revisión antes de subir a GitHub
+# índice de funciones del PC: trae nombres de compañeros, proyectos y clientes
+docs/INDICE_FUNCIONES.md
+# carpetas de trabajos de Claude en segundo plano: mensajes reales, salidas de sesiones, colas y registros
+herramientas/claude_job/
+herramientas/claude_job/
+herramientas/claude_job/
+# registro suelto de Wallpaper Engine (no es de Claudia)
+/log.txt
+# resultados de análisis de canciones (letras/tiempos de canciones reales)
+pruebas/canto_dificil/**/resultado*.json
+pruebas/canto_dificil/resultado*.json
+
+# 08-12: config de OpenCode (migración)
+/opencode.json
+/.opencode/
+
+# ---------- 7. Empaquetado público (26-12) ----------
+# Datos de uso personal que no se suben (aunque las claves de arriba ya cubren varias):
+config.json
+estado.json
+pc_estado.json
+pc_cache.json
+claves/
+firma/
+*.firma
+salida/
+obra/
+respaldos/
+pruebas/
+.deepseek_respuestas/
+# Paquetes de personaje: los personajes son de cada quien. Solo se sube el LEEME.
+personajes/*
+!personajes/LEEME.txt
+
+
+tmp/
+respaldos/
+pruebas/
+.deepseek_respuestas/
+app_celular/firma/
+app_celular/obra/
+app_celular/salida/
+node_modules/
+
+# --- rvc (servidor de voz): nunca subir venv, modelos ni audios ---
+rvc/venv/
+rvc/modelos/
+rvc/modelos_overlord/
+rvc/modelos_candidatos/
+rvc/modelos_claude/
+rvc/entrenar/
+rvc/hf/
+rvc/torch/
+rvc/tmp/
+rvc/pipcache/
+canciones/
+audios/
+*.pth
+*.index
+*.wav
+*.mp3

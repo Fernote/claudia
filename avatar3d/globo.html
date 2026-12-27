@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Globo Claudia</title>
+<style>
+  /* Globo de diálogo de Claudia: lo escribe main.js con mostrar(texto, lado). Negro con celeste, como su menú. */
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent;
+               user-select: none; font: 14px "Segoe UI", sans-serif; }
+  /* el globo crece con el texto (main.js ajusta el alto de la ventana con lo que devuelve mostrar), hasta 9 líneas */
+  #caja { position: absolute; left: 6px; right: 6px; bottom: 18px; padding: 7px 12px; box-sizing: border-box;
+          background: rgba(8, 12, 18, .92); color: #e9fbff; border: 1.5px solid #39c5ff; border-radius: 14px;
+          box-shadow: 0 0 10px rgba(57, 197, 255, .35); line-height: 1.3;
+          display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden;
+          opacity: 0; transform: translateY(6px) scale(.97); transition: opacity .18s, transform .18s; }
+  #caja.ver { opacity: 1; transform: none; }
+  /* 16-11 (_antes_listas_20261116): respeta los saltos de línea; una lista (entregas, reuniones...) llega con un
+     elemento por línea ("• ...") y se ve un poco más chica para que quepan hasta 11 líneas (main.js GLOBO_MAX 250) */
+  #caja { white-space: pre-line; }
+  #caja.lista { font-size: 13px; -webkit-line-clamp: 11; text-align: left; }
+  /* 09-12 (_antes_lista_larga): listas de más de 10 líneas (ej. los 14 proyectos de "abre Claude Code de la pega")
+     se cortaban: letra un poco más chica y hasta 24 líneas (main.js GLOBO_MAX_LISTA 470) */
+  #caja.lista.larga { font-size: 12.5px; line-height: 1.22; -webkit-line-clamp: 24; }
+  #caja.corto { text-align: center; color: #7fe0ff; font-style: italic; }
+  /* piquito: hacia abajo (globo sobre la cabeza) o hacia un costado (globo al lado) */
+  #pico { position: absolute; width: 14px; height: 14px; background: rgba(8, 12, 18, .92);
+          border-right: 1.5px solid #39c5ff; border-bottom: 1.5px solid #39c5ff; opacity: 0; transition: opacity .18s; }
+  #pico.ver { opacity: 1; }
+  body.abajo #pico { left: calc(50% - 7px); bottom: 11px; transform: rotate(45deg); }
+  body.izq #caja, body.der #caja { top: 4px; bottom: auto; }
+  body.izq #pico { left: 0px; top: 18px; transform: rotate(135deg); }
+  body.der #pico { right: 0px; top: 18px; transform: rotate(-45deg); }
+  body.izq #caja { left: 12px; } body.der #caja { right: 12px; }
+  /* letra al cantar ("canto_letra"): colores de quien canta. Claudia turquesa, Teto rojo, las dos: borde degradado */
+  #caja.letra { text-align: center; font-size: 15px; font-weight: 600; line-height: 1.32; padding: 7px 12px 8px;
+                -webkit-line-clamp: 6; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+  #caja.letra .sig { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 400; opacity: .62; }
+  #caja.miku { background: rgba(4, 30, 32, .94); color: #eafffd; border: 2px solid #39c5bb;
+               box-shadow: 0 0 12px rgba(57, 197, 187, .45); }
+  #caja.teto { background: rgba(38, 6, 14, .94); color: #fff1f3; border: 2px solid #d9344f;
+               box-shadow: 0 0 12px rgba(217, 52, 79, .45); }
+  #caja.ambas { color: #fffafa; border: 2px solid transparent;
+                background: linear-gradient(rgba(22, 16, 24, .95), rgba(22, 16, 24, .95)) padding-box,
+                            linear-gradient(90deg, #39c5bb, #d9344f) border-box;
+                box-shadow: -6px 0 12px rgba(57, 197, 187, .35), 6px 0 12px rgba(217, 52, 79, .35); }
+  /* 29-10: hablando en japonés, el japonés arriba (lo que suena) y la traducción al español debajo, chica y gris */
+  #caja.bilingue { -webkit-line-clamp: 22; }
+  #caja.bilingue .ja { display: block; font-size: 15px; line-height: 1.35;
+                       font-family: "Yu Gothic UI", "Meiryo UI", "Segoe UI", sans-serif; }
+  #caja.bilingue .es { display: block; margin-top: 4px; padding-top: 3px; font-size: 12px; line-height: 1.25;
+                       color: #9fb3bd; border-top: 1px solid rgba(57, 197, 255, .25); }
+  /* 12-11 (_antes_lectura_japones_20261112): ayudas de lectura bajo el japonés, en letra chica para que el globo no
+     crezca tanto: romaji (letras latinas) y lectura en kana (cómo se lee). El español puede ir oculto (borroso) N s
+     o hasta un clic en el globo. */
+  #caja.bilingue .ro { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.25; color: #9be7ff;
+                       font-style: italic; }
+  #caja.bilingue .kn { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.3; color: #c7d7de;
+                       font-family: "Yu Gothic UI", "Meiryo UI", "Segoe UI", sans-serif; }
+  #caja.bilingue .es.oculto { filter: blur(4px); opacity: .55; cursor: pointer; user-select: none; }
+  #caja.bilingue.atrapa { cursor: pointer; }
+  html[data-pj="albedo"] #caja.bilingue .ro { color: #e6cf86; }
+  html[data-pj="albedo"] #caja.bilingue .kn { color: #dedbd3; }
+  html[data-pj="shalltear"] #caja.bilingue .ro { color: #f0a3b1; }
+  html[data-pj="shalltear"] #caja.bilingue .kn { color: #e8c9ce; }
+  /* 04-11: 2.º globo chico ("globo_estado": etapa del canto mientras Claudia habla), sin piquito, pegado al globo normal */
+  body.chico #caja { top: auto; bottom: 3px; left: 3px; right: 3px; padding: 3px 10px; font-size: 12px;
+                     text-align: center; color: #7fe0ff; font-style: italic; border-radius: 11px;
+                     -webkit-line-clamp: 2; background: rgba(8, 12, 18, .85); }
+  body.chico #pico { display: none; }
+  #pico.miku { background: rgba(4, 30, 32, .94); border-color: #39c5bb; border-width: 2px; }
+  #pico.teto { background: rgba(38, 6, 14, .94); border-color: #d9344f; border-width: 2px; }
+  #pico.ambas { background: rgba(22, 16, 24, .95); border-color: #9a7a8a; border-width: 2px; }
+  /* 05-11 (_antes_globos_overlord): estilo propio por PERSONAJE en <html data-pj="albedo|shalltear"> (lo pone estilo(pj),
+     que llama main.js con "personaje" de estado_vivo). Sin data-pj (Claudia, Draconia, Tsumugi...) = globo de siempre.
+     Mismo tamaño de letra y mismo grosor de borde (el alto medido no cambia). La letra al cantar (.letra) mantiene
+     los colores de quien canta. Albedo: negro y blanco perla con una línea dorada fina arriba. Shalltear: vino oscuro,
+     borde carmesí y un encaje de puntitos abajo. */
+  html[data-pj="albedo"] #caja:not(.letra) {
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .8), transparent) center 2px / 70% 1px no-repeat,
+                rgba(6, 6, 8, .95);
+    color: #f7f7f5; border-color: #e6e3dc; box-shadow: 0 0 10px rgba(255, 255, 255, .16); }
+  html[data-pj="albedo"] #caja.corto { color: #e6e3dc; }
+  html[data-pj="albedo"] #caja.bilingue .es { color: #c9c6bf; border-top-color: rgba(212, 175, 55, .35); }
+  html[data-pj="albedo"] #pico:not(.miku):not(.teto):not(.ambas) { background: rgba(6, 6, 8, .95); border-color: #e6e3dc; }
+  html[data-pj="shalltear"] #caja:not(.letra) {
+    background: radial-gradient(circle at 50% 100%, rgba(220, 20, 60, .45) 1.6px, transparent 2.2px) left bottom / 8px 5px repeat-x,
+                linear-gradient(180deg, rgba(36, 4, 12, .95), rgba(14, 2, 6, .95));
+    color: #fbeef0; border-color: #dc143c; box-shadow: 0 0 11px rgba(220, 20, 60, .42); }
+  html[data-pj="shalltear"] #caja.corto { color: #ff9aac; }
+  html[data-pj="shalltear"] #caja.bilingue .es { color: #d9b3ba; border-top-color: rgba(220, 20, 60, .4); }
+  html[data-pj="shalltear"] #pico:not(.miku):not(.teto):not(.ambas) { background: rgba(14, 2, 6, .95); border-color: #dc143c; }
+  /* 24-11 (_antes_teto_pj): Kasane Teto. Rojo y rosado oscuro: fondo granate-rosado, borde rojo Teto y una franja de
+     espiral arriba (sus taladros). Mismo tamaño de letra y borde que los demás. */
+  html[data-pj="teto"] #caja:not(.letra) {
+    background: repeating-linear-gradient(120deg, rgba(255, 110, 140, .55) 0 3px, transparent 3px 7px) center 2px / 60% 3px no-repeat,
+                linear-gradient(180deg, rgba(58, 12, 30, .95), rgba(32, 6, 16, .95));
+    color: #ffeef2; border-color: #e0405e; box-shadow: 0 0 11px rgba(224, 64, 94, .45); }
+  html[data-pj="teto"] #caja.corto { color: #ff9fb4; }
+  html[data-pj="teto"] #caja.bilingue .es { color: #e2b8c3; border-top-color: rgba(224, 64, 94, .4); }
+  html[data-pj="teto"] #caja.bilingue .ro { color: #ff9fb4; }
+  html[data-pj="teto"] #caja.bilingue .kn { color: #f0d0d8; }
+  html[data-pj="teto"] #pico:not(.miku):not(.teto):not(.ambas) { background: rgba(32, 6, 16, .95); border-color: #e0405e; }
+  html[data-pj="teto"] #caja.oido.final { color: #ffeef2; }
+  /* 25-11 (_antes_claude_pj): Claude (waifu). Top negro + chaqueta crema + destello naranjo: fondo negro cálido,
+     letra crema, borde naranjo y un destello naranjo arriba a la derecha. Mismo tamaño de letra y borde. */
+  html[data-pj="claude"] #caja:not(.letra) {
+    background: radial-gradient(circle at calc(100% - 14px) 10px, rgba(255, 170, 90, .75) 0 2px, rgba(232, 130, 58, .25) 3px, transparent 9px),
+                linear-gradient(180deg, rgba(34, 27, 22, .95), rgba(22, 18, 15, .95));
+    color: #fbf3e6; border-color: #e8823a; box-shadow: 0 0 11px rgba(232, 130, 58, .42); }
+  html[data-pj="claude"] #caja.corto { color: #ffb47a; }
+  html[data-pj="claude"] #caja.bilingue .es { color: #e3d6c3; border-top-color: rgba(232, 130, 58, .4); }
+  html[data-pj="claude"] #caja.bilingue .ro { color: #ffb47a; }
+  html[data-pj="claude"] #caja.bilingue .kn { color: #f2e6d2; }
+  html[data-pj="claude"] #pico:not(.miku):not(.teto):not(.ambas) { background: rgba(22, 18, 15, .95); border-color: #e8823a; }
+  html[data-pj="claude"] #caja.oido.final { color: #fbf3e6; }
+  /* 11-12 (_antes_femme_personaje): Femme (Femme Soule). Negro con borde rosado y una franja de cruces rosadas arriba
+     (su ropa negra con cruces y el ojo rosado). Mismo tamaño de letra y borde que los demás. */
+  html[data-pj="femme"] #caja:not(.letra) {
+    background: repeating-linear-gradient(90deg, rgba(255, 105, 170, .75) 0 5px, transparent 5px 12px) center 2px / 56% 3px no-repeat,
+                linear-gradient(180deg, rgba(20, 8, 16, .96), rgba(8, 4, 8, .96));
+    color: #fff0f6; border-color: #ff5fa2; box-shadow: 0 0 11px rgba(255, 95, 162, .45); }
+  html[data-pj="femme"] #caja.corto { color: #ff9ec7; }
+  html[data-pj="femme"] #caja.bilingue .es { color: #e4bfd0; border-top-color: rgba(255, 95, 162, .4); }
+  html[data-pj="femme"] #caja.bilingue .ro { color: #ff9ec7; }
+  html[data-pj="femme"] #caja.bilingue .kn { color: #f5d6e4; }
+  html[data-pj="femme"] #pico:not(.miku):not(.teto):not(.ambas) { background: rgba(8, 4, 8, .96); border-color: #ff5fa2; }
+  html[data-pj="femme"] #caja.oido.final { color: #fff0f6; }
+  /* 11-11 (_antes_pensamientos_20261111): PENSAMIENTO ("globo_piensa" de Claudia, mostrar(texto, lado, '', true)):
+     lo que piensa sin decirlo. Nube: borde punteado, más redonda, cursiva y entre paréntesis; el piquito pasa a ser
+     dos burbujitas. Con Albedo/Shalltear conserva sus colores (sus reglas ganan en color, esta en forma). */
+  #caja.piensa { border-style: dashed; border-radius: 22px; font-style: italic; text-align: center;
+                 color: #bfeeff; padding: 8px 14px; opacity: .96; }
+  #caja.piensa.ver { opacity: .96; }
+  html[data-pj] #caja.piensa { font-style: italic; }
+  #pico.piensa { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #39c5ff; transform: none !important; }
+  #pico.piensa::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+                        background: inherit; border-style: solid; border-width: 1.5px; border-color: inherit; }
+  body.abajo #pico.piensa { left: calc(50% - 16px); bottom: 7px; }
+  body.abajo #pico.piensa::after { left: -8px; top: 10px; }
+  body.izq #pico.piensa { left: 3px; top: 24px; }
+  body.izq #pico.piensa::after { left: -2px; top: 13px; }
+  body.der #pico.piensa { left: auto; right: 3px; top: 24px; }
+  body.der #pico.piensa::after { right: -2px; top: 13px; }
+  /* 11-11 (_antes_vistaprevia_20261111): VISTA PREVIA ("globo_oido" de Claudia, mostrar(texto, lado, '', false, oido)):
+     lo que vas diciendo mientras hablas ('vivo': gris, cursiva, "…" al final) y lo que entendió al terminar ('final':
+     entre «», color normal). Con Albedo/Shalltear el 'vivo' también queda gris (gana por especificidad). */
+  #caja.oido { color: #a9b8c0; font-style: italic; border-style: dashed; }
+  html[data-pj] #caja.oido:not(.final) { color: #a9b8c0; font-style: italic; }
+  #caja.oido.final { color: #e9fbff; font-style: normal; border-style: solid; }
+  html[data-pj="albedo"] #caja.oido.final { color: #f7f7f5; }
+  html[data-pj="shalltear"] #caja.oido.final { color: #fbeef0; }
+</style>
+</head>
+<body class="abajo">
+<div id="caja"></div><div id="pico"></div>
+<script src="./traduccion.js"></script>
+<script>
+  const T = (typeof window.t === 'function') ? window.t : (s => s);
+  const caja = document.getElementById('caja'), pico = document.getElementById('pico');
+  // 05-11 (_antes_globos_overlord): estilo del personaje activo (solo albedo|shalltear; el resto, el de siempre)
+  const PJ_GLOBO = ['albedo', 'shalltear', 'teto', 'claude', 'femme'];     // 24-11 (_antes_teto_pj): + Teto; 25-11: + Claude; 11-12: + Femme
+  function estilo(pj) {
+    pj = String(pj || '').trim().toLowerCase();
+    if (PJ_GLOBO.includes(pj)) document.documentElement.dataset.pj = pj;
+    else delete document.documentElement.dataset.pj;
+    return document.documentElement.dataset.pj || '';
+  }
+  // 12-11: español oculto ("globo_es_retraso"): se muestra a los N s o con un clic; avisa a main.js por el título
+  let esTimer = null;
+  function verEspanol() {
+    if (esTimer) { clearTimeout(esTimer); esTimer = null; }
+    const es = caja.querySelector('.es.oculto');
+    caja.classList.remove('atrapa');
+    if (es) { es.classList.remove('oculto'); document.title = 'es-visto ' + Date.now(); }
+  }
+  caja.addEventListener('click', verEspanol);
+  function mostrar(texto, lado, ja, piensa, oido, lectura) {
+    if (esTimer) { clearTimeout(esTimer); esTimer = null; }
+    document.body.className = lado || 'abajo';
+    oido = (oido === 'vivo' || oido === 'final') ? oido : '';
+    // letra al cantar: "♪[miku|teto|ambas] línea actual\nsiguiente" (Claudia, "canto_letra")
+    const m = (ja || piensa || oido) ? null : /^♪\[(miku|teto|ambas)\] ?([\s\S]*)$/.exec(texto);
+    caja.className = caja.className.replace(/\b(letra|miku|teto|ambas|bilingue|piensa|oido|final|atrapa|lista|larga)\b/g, '').trim();
+    pico.className = pico.className.replace(/\b(miku|teto|ambas|piensa)\b/g, '').trim();
+    if (oido) {
+      // 11-11: vista previa de lo que dices (en vivo) o lo que entendió (final)
+      const t = String(texto || '').trim();
+      caja.textContent = oido === 'final' ? '«' + t + '»' : t + ' …';
+      caja.classList.add('oido');
+      if (oido === 'final') caja.classList.add('final');
+    } else if (piensa) {
+      // 11-11: pensamiento (nunca se dice en voz alta): entre paréntesis, en la nube
+      const t = String(texto || '').trim().replace(/^[(（]+|[)）]+$/g, '').trim();
+      caja.textContent = '(' + t + ')';
+      caja.classList.add('piensa'); pico.classList.add('piensa');
+    } else if (ja) {
+      // 29-10: japonés (lo que se oye) arriba y la traducción al español debajo, más chica
+      caja.textContent = '';
+      const a = document.createElement('span'); a.className = 'ja'; a.textContent = ja; caja.appendChild(a);
+      // 12-11: romaji y lectura en kana (cómo se lee), si Claudia los manda; el español puede ir oculto un rato
+      const lec = lectura || {};
+      if (lec.romaji) { const r = document.createElement('span'); r.className = 'ro'; r.textContent = lec.romaji; caja.appendChild(r); }
+      if (lec.kana) { const k = document.createElement('span'); k.className = 'kn'; k.textContent = lec.kana; caja.appendChild(k); }
+      const b = document.createElement('span'); b.className = 'es'; b.textContent = texto; caja.appendChild(b);
+      caja.classList.add('bilingue');
+      const seg = Number(lec.retraso) || 0;
+      if (seg > 0) {
+        b.classList.add('oculto'); b.title = T('Clic para ver la traducción');
+        caja.classList.add('atrapa');
+        esTimer = setTimeout(verEspanol, Math.min(60, seg) * 1000);
+      }
+    } else if (m) {
+      const [actual, sig] = m[2].split('\n');
+      caja.textContent = '♪ ' + actual;
+      if (sig) { const s = document.createElement('span'); s.className = 'sig'; s.textContent = sig; caja.appendChild(s); }
+      caja.classList.add('letra', m[1]); pico.classList.add(m[1]);
+    } else {
+      caja.textContent = texto;
+      if (/\n/.test(String(texto || ''))) caja.classList.add('lista');    // 16-11: lista, un elemento por línea
+      if ((String(texto || '').match(/\n/g) || []).length >= 10) caja.classList.add('larga');   // 09-12: lista larga
+    }
+    caja.classList.toggle('corto', !m && !ja && !piensa && !oido && /…$/.test(texto) && texto.length < 30);   // "Escuchando…", "Pensando…"
+    caja.classList.add('ver'); pico.classList.add('ver');
+    // alto de ventana que necesita: el globo + el piquito de abajo (o el margen de arriba si va al costado)
+    if (lado === 'chico') return caja.offsetHeight + 6;       // 2.º globo (04-11): sin piquito
+    return caja.offsetHeight + 26;
+  }
+</script>
+</body>
+</html>

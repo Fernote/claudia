@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Claudia chibi</title>
+<!-- Modo chibi: imágenes PNG (carpeta chibi\), sin three.js ni el VRM: gasta mucho menos que Claudia 3D. -->
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+  #escena { position: absolute; overflow: visible; }
+  /* 14-12 (_antes_femme_activa_20261214): Femme no tiene figura PNG. Mientras está activa se oculta la chibi (si no,
+     se vería a Claudia haciéndose pasar por ella); su avatar es el VIDEO de femme_video.js (#femme_video) y al volver a
+     otro personaje la figura de ese reaparece. */
+  body.sin-figura #escena { display: none !important; }
+  /* 14-12 (_antes_femme_avatar_20261214): avatar de VIDEO de Femme (femme_video.js): dos <video> apilados (doble búfer,
+     el que se ve lleva .vi) con el recorte a la cabeza y el busto; el borde de abajo se desvanece para que no se vea la
+     barra del juego. Se ve solo con Femme puesta (body.femme-video). */
+  #femme_video { position: absolute; inset: 0; overflow: hidden; display: none;
+                 -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+                 mask-image: linear-gradient(to bottom, #000 88%, transparent 100%); }
+  body.femme-video #femme_video { display: block; }
+  #femme_video video { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .18s linear; pointer-events: none; }
+  #femme_video video.vi { opacity: 1; }
+  #sombra { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.38) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 72%); }
+  #cuerpo { position: absolute; transform-origin: 50% 100%; will-change: transform; }
+  #sprite { position: absolute; inset: 0; transform-origin: 50% 70%; }
+  #img:not([src]), #img2:not([src]) { visibility: hidden; }
+  #img2 { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  #img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; image-rendering: auto; }
+  #icono { position: absolute; pointer-events: none; transform-origin: 50% 50%; }
+  #cuerpo2, #sombra2 { display: none; position: absolute; pointer-events: none; }
+  body.duo #cuerpo2, body.duo #sombra2 { display: block; }
+  #cuerpo2 { transform-origin: 50% 100%; will-change: transform; }
+  #img3 { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
+  #img3:not([src]), #img4:not([src]) { visibility: hidden; }
+  #img4 { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }   /* 03-12: Teto, la imagen que se va (fundido) */
+  #sombra2 { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.38) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 72%); }
+  #icono svg { width: 100%; height: 100%; overflow: visible; }
+  .pregunta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; background: #fff;
+              border: 2px solid #39c5bb; border-radius: 10px; padding: 1px 6px; font: 800 12px "Segoe UI", sans-serif; color: #ff5fa2; }
+  #menu { position: absolute; display: none; min-width: 150px; background: #000; border: 1px solid #39c5ff; border-radius: 8px;
+          padding: 4px 0; font: 13px "Segoe UI", sans-serif; color: #7fe0ff; box-shadow: 0 0 10px rgba(57,197,255,.35); z-index: 5; }
+  #menu div { padding: 5px 14px; cursor: default; white-space: nowrap; }
+  #menu div:hover { background: #0b3a4a; color: #fff; }
+  #menu hr { border: 0; border-top: 1px solid #1d5f73; margin: 3px 8px; }
+  #menu .marcado::before { content: "● "; color: #39c5ff; }
+  /* modo yandere (personalidad de Claudia): aura, tinte, sombra en los ojos y corazones. Todo apagado si no es yandere. */
+  #aura, #tinte, #ojos, #corazones { display: none; pointer-events: none; }
+  body.yandere #aura, body.yandere #tinte, body.yandere #ojos, body.yandere #corazones { display: block; }
+  #aura { position: absolute; left: -5%; right: -5%; top: -12%; bottom: -3%; border-radius: 50%; will-change: transform, opacity;
+          background: radial-gradient(ellipse at 50% 55%, rgba(255,90,180,.35) 0%, rgba(255,80,175,.6) 30%, rgba(175,45,200,.42) 48%, rgba(80,0,100,.16) 60%, rgba(0,0,0,0) 70%); }
+  #aura::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: var(--celos, 0);
+          background: radial-gradient(ellipse at 50% 50%, rgba(60,0,80,.55) 0%, rgba(110,0,140,.4) 40%, rgba(0,0,0,0) 68%); }
+  /* lienzos con la silueta de la imagen que se ve (chibi.js los dibuja una vez por imagen) */
+  #tinte, #ojos { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tinte { mix-blend-mode: multiply; opacity: .55; }
+  #ojos { opacity: 0; }
+  #corazones { position: absolute; inset: 0; overflow: visible; }
+  #corazones span { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+  #corazones svg { width: 100%; height: 100%; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="sombra"></div>
+  <!-- dúo ("canta X con Teto"): Kasane Teto al lado de Claudia (chibi\teto\cantando\); oculta el resto del tiempo -->
+  <div id="sombra2"></div>
+  <div id="cuerpo2"><img id="img4" alt=""><img id="img3" alt=""></div>
+  <div id="cuerpo"><div id="aura"></div><div id="sprite"><img id="img2" alt=""><img id="img" alt=""><canvas id="tinte" width="256" height="256"></canvas><canvas id="ojos" width="256" height="256"></canvas></div><div id="icono"></div></div>
+  <div id="corazones"></div>
+</div>
+<div id="menu"></div>
+<script type="module" src="./chibi.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escribirle a Claudia</title>
+<!-- "Escribirle a Claudia" (26-10): cuadro chico junto a Claudia (main.js -> abrirEscribir). Negro con celeste, como el menú.
+     Enter = enviar (queda abierto para seguir conversando), Shift+Enter = otra línea, Esc o × = cerrar.
+     Arriba muestra en chico lo último que dijo Claudia (el texto de su globo). -->
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #caja { position: absolute; left: 6px; top: 6px; right: 6px; box-sizing: border-box;
+          background: #05080a; border: 1px solid #39c5ff; border-radius: 10px; padding: 6px 8px 6px;
+          font: 13px "Segoe UI", sans-serif; color: #9fe8ff; box-shadow: 0 0 6px rgba(57,197,255,.45); }
+  #cabeza { display: flex; align-items: center; -webkit-app-region: drag; user-select: none; margin-bottom: 4px; }
+  #titulo { flex: 1; font-size: 12px; font-weight: 600; letter-spacing: .5px; color: #ff7fbf; }
+  #cerrar { -webkit-app-region: no-drag; background: none; border: 0; color: #39c5ff; font-size: 16px; line-height: 16px;
+            width: 22px; height: 22px; border-radius: 6px; cursor: pointer; padding: 0; }
+  #cerrar:hover { background: #0b3a4a; color: #fff; }
+  #respuesta { display: none; font-size: 12px; color: #cfefff; background: #0a1820; border-left: 2px solid #39c5bb;
+               border-radius: 6px; padding: 4px 7px; margin-bottom: 5px; max-height: 54px; overflow-y: auto;
+               white-space: pre-wrap; word-wrap: break-word; }
+  #respuesta::-webkit-scrollbar, #texto::-webkit-scrollbar { width: 6px; }
+  #respuesta::-webkit-scrollbar-thumb, #texto::-webkit-scrollbar-thumb { background: #1d5f73; border-radius: 3px; }
+  #texto { width: 100%; box-sizing: border-box; resize: none; height: 54px; background: #0a1218; color: #fff;
+           border: 1px solid #1d5f73; border-radius: 7px; padding: 5px 7px; font: 13px "Segoe UI", sans-serif; outline: none; }
+  #texto:focus { border-color: #39c5ff; }
+  #pie { display: flex; justify-content: space-between; font-size: 10.5px; color: #5f9fb3; margin-top: 3px; user-select: none; }
+  #aviso { color: #39c5bb; }
+</style>
+</head>
+<body>
+<div id="caja">
+  <div id="cabeza"><span id="titulo">Escribirle a Claudia</span><button id="cerrar" title="Cerrar (Esc)">×</button></div>
+  <div id="respuesta"></div>
+  <textarea id="texto" maxlength="2000" placeholder="Escribe lo que le dirías a Claudia…"></textarea>
+  <div id="pie"><span>Enter envía · Shift+Enter otra línea · Esc cierra</span><span id="aviso"></span></div>
+</div>
+<script src="./traduccion.js"></script>
+<script>
+  const T = (typeof window.t === 'function') ? window.t : (s => s);
+  const E = window.escribirMiku || { enviar() { }, cerrar() { }, alto() { }, alResponder() { }, alFoco() { } };
+  const texto = document.getElementById('texto'), resp = document.getElementById('respuesta');
+  const aviso = document.getElementById('aviso'), caja = document.getElementById('caja');
+  let tAviso = 0, ultima = '';
+  const informarAlto = () => E.alto(Math.ceil(caja.offsetHeight) + 12);
+  new ResizeObserver(informarAlto).observe(caja);
+  function enviar() {
+    const t = texto.value.trim();
+    if (!t) return;
+    E.enviar(t.slice(0, 2000));
+    texto.value = '';
+    aviso.textContent = T('Enviado ✓');
+    clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.textContent = ''; }, 2500);
+  }
+  // lo último que dijo Claudia (el texto de su globo); la letra de una canción ("♪[miku] ...") sin la marca
+  function mostrarRespuesta(t) {
+    t = String(t || '').replace(/^♪\[(miku|teto|ambas)\]\s*/, '♪ ').trim();
+    if (!t || t === ultima) return;
+    ultima = t;
+    resp.textContent = t; resp.style.display = 'block'; resp.scrollTop = resp.scrollHeight;
+  }
+  texto.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') E.cerrar(); });
+  document.getElementById('cerrar').addEventListener('click', () => E.cerrar());
+  E.alResponder(mostrarRespuesta);
+  E.alFoco(() => { texto.focus(); });
+  // pruebas (AVATAR3D_PRUEBA, main.js "prueba_escribir"): escribe y, si se pide, envía, sin teclado
+  function probar(t, mandar) { texto.value = String(t || ''); texto.focus(); if (mandar) enviar(); return true; }
+  function traducir() {
+    document.title = T('Escribirle a Claudia');
+    document.getElementById('titulo').textContent = T('Escribirle a Claudia');
+    document.getElementById('cerrar').title = T('Cerrar (Esc)');
+    texto.placeholder = T('Escribe lo que le dirías a Claudia…');
+    const pie = document.querySelector('#pie span');
+    if (pie) pie.textContent = T('Enter envía · Shift+Enter otra línea · Esc cierra');
+  }
+  window.addEventListener('load', () => { traducir(); texto.focus(); informarAlto(); });
+</script>
+</body>
+</html>

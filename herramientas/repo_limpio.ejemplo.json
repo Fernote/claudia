@@ -1,0 +1,27 @@
+{
+ "nota": "Ejemplo de memoria/repo_limpio.json (lista local para herramientas/exportar_docs_repo.py).",
+ "personas": [
+  "Nombre Apellido"
+ ],
+ "proyectos": [
+  "Proyecto Real"
+ ],
+ "clientes": [
+  "Institucion Cliente"
+ ],
+ "terminos": {
+  "palabra real": "reemplazo"
+ },
+ "subcadenas": {
+  "nombrepegado": "generico"
+ },
+ "nombres_sueltos": [
+  "Nombre"
+ ],
+ "apellidos": [
+  "Apellido"
+ ],
+ "no_tocar": [
+  "palabra comun"
+ ]
+}

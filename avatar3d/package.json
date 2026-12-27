@@ -1,0 +1,1 @@
+{"name":"claudia-avatar3d","version":"1.0.0","private":true,"main":"main.js","dependencies":{"@pixiv/three-vrm":"3.5.5","@pixiv/three-vrm-animation":"3.5.5","electron":"38.8.6","three":"0.180.0"}}

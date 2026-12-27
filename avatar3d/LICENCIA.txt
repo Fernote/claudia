@@ -1,0 +1,68 @@
+LICENCIAS DEL AVATAR 3D  (revisado el 2026-10-23)
+====================================================
+
+1) modelos\joven.vrm  (avatar de la voz "joven" / Salomé)
+   - Es el modelo de muestra oficial "VRM1_Constraint_Twist_Sample" de pixiv Inc.
+     (chica de pelo castaño largo, polera blanca y short negro). NO es Hatsune Miku.
+   - Origen: https://github.com/pixiv/three-vrm/raw/dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm
+   - Licencia escrita dentro del archivo (VRM 1.0, https://vrm.dev/licenses/1.0/):
+     autor pixiv Inc., (c) 2022 pixiv Inc.; uso como avatar: todos; uso comercial: permitido
+     (incluso empresas); redistribución y modificación: permitidas; no exige dar crédito;
+     solo prohíbe el uso antisocial o de odio.
+   - Copia original sin tocar en descarga\three-vrm-muestra\.
+
+2) modelos\miku.vrm  (avatar de las voces "mikureal" y "catalina")  -> FALTA, se descarga a mano
+   - Modelo recomendado: "rurune式初音ミク [free VRM] v1.1" (gratis, ¥0)
+     https://booth.pm/ja/items/7253804   archivo: Miku_free_VRM1.1.zip (23,8 MB)
+     Booth exige iniciar sesión con una cuenta pixiv para descargar (también lo gratis).
+   - Términos publicados por la autora: se permite modificar y convertir a otros formatos;
+     prohibido redistribuir o volver a subir, y usarlo para IA o NFT; hay que respetar las
+     pautas de uso de personajes de piapro (Crypton Future Media):
+     https://piapro.jp/license/character_guideline
+     Uso personal en el PC propio: permitido según esos términos (no se redistribuye).
+   - Alternativa: "[無料配布] 茶味式 初音ミク" https://booth.pm/ja/items/6230295
+     (VRoid; permite uso en apps, modificar y uso comercial; prohíbe redistribuir).
+   - Mientras falte modelos\miku.vrm, con la voz mikureal se muestra el avatar 2D
+     de Live2D (avatar.py), que sí es Miku.
+   - INSTALADO el 2026-10-23: el usuario lo descargó desde su Brave con su cuenta.
+     Zip original: descarga\miku\Miku_free_VRM1.1.zip (24.942.272 bytes), descomprimido en
+     descarga\miku\Miku_free_VRM1.1\. Trae un solo modelo: "rurune式初音ミク1.1_free.vrm"
+     (VRM 0.x, 22,1 MB), copiado tal cual como modelos\miku.vrm, más dos imágenes de muestra.
+   - readme.txt del zip (agosto 2025, autora rurune, https://rurunerune.booth.pm):
+     "mod-OK / redistribute, AI, NFT use - NO / follow piapro character guideline"
+     = se puede modificar; prohibido redistribuir y usar para IA o NFT; seguir las pautas
+     de piapro (https://piapro.jp/license/character_guideline).
+   - Licencia escrita dentro del .vrm: uso como avatar: todos; uso comercial: NO;
+     uso sexual: NO; uso violento: NO; licencia "Redistribution_Prohibited" (no redistribuir).
+     -> Uso personal en este PC: permitido. No compartir ni subir el archivo a ningún lado.
+
+3) Librerías (copias locales en lib\ y node_modules\, funcionan sin internet)
+   - three.js 0.180.0 ............ licencia MIT (c) three.js authors
+   - @pixiv/three-vrm 3.x ........ licencia MIT (c) pixiv Inc.
+   - @pixiv/three-vrm-animation .. licencia MIT (c) pixiv Inc.
+   - Electron 38 ................. licencia MIT (c) Electron contributors
+
+4) Animaciones
+   - Hoy todas las animaciones son por código (respirar, parpadear, boca, caminar, sentarse,
+     saludar, gestos). Si se dejan archivos .vrma en la carpeta animaciones\ con estos nombres,
+     se usan en lugar de las de código: parada.vrma, caminar.vrma, sentarse.vrma (o sentada.vrma),
+     saludar.vrma, hablar.vrma. El "VRMA motion pack" oficial de VRoid está en Booth
+     (https://booth.pm/ja/items/5512385) y también pide iniciar sesión; revisar sus términos
+     antes de usarlo.
+
+5) Bailes de captura de movimiento real (agregados el 2026-10-23)  -> animaciones\baile\
+   Fuente: CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
+     (base creada con fondos de la NSF, EIA-0196217).
+   Conversión a BVH usada: repositorio público https://github.com/Shriinivas/cmubvh
+     (BVH "Daz-friendly" de Bruce Hahne / cgspeed), descarga directa sin iniciar sesión.
+   Licencia: la página de CMU dice "The motion capture data may be copied, modified, or
+     redistributed without permission." El repositorio y cgspeed agregan: "CMU places no
+     restrictions on the use of the original dataset, and I (Bruce) place no additional
+     restrictions on the use of this particular BVH conversion." -> uso personal permitido.
+   Archivos (solo datos de texto .bvh; los .zip originales quedan en ...\zip):
+     cmu_shriinivas_cmubvh\bvh\93_03.bvh  sujeto 93 "charleston_01"        -> baile "charleston"
+     cmu_shriinivas_cmubvh\bvh\93_08.bvh  sujeto 93 "xtra fancY charleston" -> baile "charlestonFancy"
+     cmu_shriinivas_cmubvh\bvh\93_06.bvh  sujeto 93 "lindyHop2"             -> baile "lindy"
+     cmu_shriinivas_cmubvh\bvh\94_01.bvh  sujeto 94 "Indian dance" (fragmento de 4 a 16 s) -> baile "india"
+   Se adaptan a Miku en mocap.js (código propio: lee el BVH y pasa las rotaciones a los huesos VRM).
+   Descartado tras probar: 60_01 (salsa en pareja; se ve rara sola).

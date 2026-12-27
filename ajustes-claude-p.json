@@ -1,0 +1,21 @@
+{
+  "claudeMdExcludes": [
+    "**/CLAUDE.md",
+    "**/AGENTS.md"
+  ],
+  "autoMemoryEnabled": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python guardia_puerta.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

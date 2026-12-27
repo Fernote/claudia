@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Claudia</string>
+    <string name="widget_nombre">Hablar con Claudia</string>
+    <string name="atajo_hablar">Hablar con Claudia</string>
+    <string name="atajo_escribir">Escribirle a Claudia</string>
+    <string name="atajo_botones">Botones rápidos</string>
+</resources>

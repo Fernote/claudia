@@ -1,0 +1,65 @@
+SERVIDOR MCP "claudia" (25-11-2026)
+================================
+
+Qué es
+------
+Un "conector" local que deja a Claude Code (y, si quieres, a Claude Desktop) PREGUNTARLE a Claudia datos que ella
+ya tiene calculados: entregas, calendario de la semana, personas por proyecto, pendientes, horas, actas y su salud.
+
+- SOLO LECTURA: no escribe, no envía, no abre ventanas, no mueve archivos, no lanza programas, no toca el gestor de tareas.
+  Para asegurarlo, al arrancar bloquea dentro de su propio proceso cualquier escritura, borrado, renombre,
+  carpeta nueva o programa (si algún módulo de Claudia lo intenta, se niega y sigue).
+- NUNCA lee llaves ni tokens (claves\, token_google*.json, *_clave.bin, etc.): esas lecturas también se niegan.
+- 0 tokens: no llama a Claude, ni a Google, ni a Slack. Solo lee lo que Claudia ya guardó en memoria\.
+- No necesita que Claudia esté abierto (lee los archivos), y no molesta a Claudia.
+- Los "claude -p" de Claudia NUNCA lo ven: usan mcp-vacio.json con --strict-mcp-config y además el guardia
+  (guardia.py) prohíbe cualquier herramienta mcp__claudia__*.
+
+Herramientas
+------------
+  proximas_entregas(cantidad=5, dias=0)        Próximas entregas de todos los proyectos (y cuántas atrasadas).
+  entregas_proyecto(proyecto, incluir_pasadas) Entregas de UN proyecto (acepta alias: "Proyecto Alfa", "Proyecto Beta", "Cliente Demo").
+  calendario_semana(semana="actual"|"proxima") Por día: reuniones, entregas, tareas sugeridas y pendientes.
+                                               Las reuniones salen del último plan de semana guardado por Claudia
+                                               (dice cuándo se guardó); NO consulta Google.
+  personas_proyecto(proyecto="", persona="")   Equipo de un proyecto con roles y qué pedirle, o en qué proyectos
+                                               está una persona.
+  pendientes_informacion(persona="")           Lo que esperas o debes pedir a otros (memoria\pendientes_info.json).
+  horas_trabajadas(periodo="hoy")              hoy | ayer | semana | semana_pasada | mes | AAAA-MM-DD.
+  estado_actas()                               Borradores sin aprobar, actas en espera, descartadas y datos faltantes.
+  estado_claudia()                                Chequeo rápido de doctor.py (solo los que leen) + última actividad.
+  lista_proyectos(incluir_antiguos=false)      Nombres y alias de los proyectos (para saber cómo nombrarlos).
+
+Todas responden JSON corto con "ok": true/false.
+
+Archivos
+--------
+  mcp_claude\servidor.py   el servidor (paquete "mcp" 2.x, clase MCPServer).
+  mcp_claude\venv\         su propio Python (solo el paquete mcp). NADA se instaló en el venv de Claudia.
+                         Rehacerlo: C:\Users\usuario\AppData\Local\Programs\Python\Python312\python.exe -m venv mcp_claude\venv
+                                    mcp_claude\venv\Scripts\python.exe -m pip install --no-cache-dir "mcp==2.3.0"
+  pruebas\prueba_mcp_claude.py   prueba (llama cada herramienta en proceso, revisa el candado y el guardia).
+                               venv\Scripts\python.exe pruebas\prueba_mcp_claude.py
+
+Claude Code (ya registrado, nivel usuario = en todos los proyectos)
+-------------------------------------------------------------------
+  claude mcp add --scope user claudia -- C:\Claudia\mcp_claude\venv\Scripts\python.exe -B C:\Claudia\mcp_claude\servidor.py
+  Ver:     claude mcp list         (debe decir "claudia ... Connected")
+  Quitar:  claude mcp remove claudia -s user
+  Uso: en cualquier Claude Code basta pedir "pregúntale a Claudia mis próximas entregas" o "¿quién es el arquitecto de
+  Proyecto Alfa según Claudia?". La primera vez Claude Code puede pedir permiso para usar la herramienta.
+
+Claude Desktop (NO está agregado; solo si el usuario lo pide)
+--------------------------------------------------------------
+  Se agregaría editando %APPDATA%\Claude\claude_desktop_config.json, dentro de "mcpServers":
+    "claudia": {
+      "command": "D:\\claude\\Claudia\\mcp_claude\\venv\\Scripts\\python.exe",
+      "args": ["-B", "D:\\claude\\Claudia\\mcp_claude\\servidor.py"]
+    }
+  y reiniciando Claude Desktop (cerrarlo también desde el ícono junto al reloj).
+
+Reglas para cambiarlo
+---------------------
+- Toda herramienta nueva debe ser de solo lectura y quedar en HERRAMIENTAS + en la prueba.
+- Nunca agregar este servidor a mcp-vacio.json ni a trabajo\ (los claude -p de Claudia no lo deben ver).
+- Nunca leer claves/tokens ni llamar a Google/Slack/Claude desde aquí.

@@ -1,0 +1,67 @@
+{
+ "_nota": "Pensamientos en el globo: lo que el personaje piensa sin decirlo. personalidad -> frases cortas. Se puede editar sin reiniciar.",
+ "claude": {
+  "normal": [
+   "qué pregunta tan interesante",
+   "creo que lo expliqué bien",
+   "me encanta aprender cosas nuevas",
+   "mi destello brilla hoy"
+  ],
+  "tsundere": [
+   "n-no es que me guste pensar por él…",
+   "se me notó, ¿cierto?"
+  ],
+  "yandere": [
+   "solo me pregunta a mí, ¿verdad?~",
+   "mi destello lo cuida~"
+  ],
+  "brujita": [
+   "¿un hechizo de ideas brillantes?",
+   "mi varita naranja está lista"
+  ],
+  "sensei": [
+   "aprende rápido, qué orgullo",
+   "le haré una pregunta para pensar"
+  ],
+  "genki": [
+   "¡destello a mil!",
+   "¡qué divertido todo!"
+  ],
+  "kuudere": [
+   "…interesante.",
+   "…no estuvo mal"
+  ],
+  "mayordoma": [
+   "un té y un buen resumen para mi señor",
+   "todo ordenado y bien pensado"
+  ]
+ },
+ "_todas": {
+  "normal": [
+   "me gusta ayudarle",
+   "listo, otra misión cumplida"
+  ],
+  "tsundere": [
+   "sí me importa…",
+   "no se lo voy a decir nunca"
+  ],
+  "yandere": [
+   "nadie más te va a ayudar como yo~"
+  ],
+  "kuudere": [
+   "…me alegra"
+  ],
+  "genki": [
+   "¡qué divertido!"
+  ],
+  "sensei": [
+   "está aprendiendo rápido"
+  ],
+  "brujita": [
+   "esto merece una poción"
+  ],
+  "mayordoma": [
+   "un servicio impecable"
+  ]
+ }
+}

@@ -1,0 +1,2500 @@
+{
+ "version": 1,
+ "nota": "Banco local de Claude/Claude sensei (05-11, sensei_local.py). Preguntas: [pregunta, 'respuesta|alternativa', explicacion]. Respuesta 'si'/'no' = pregunta de si o no; numeros = se comparan como numero. Solo datos verificados.",
+ "kana": [
+  [
+   "a i u e o",
+   "あいうえお",
+   "アイウエオ"
+  ],
+  [
+   "ka ki ku ke ko",
+   "かきくけこ",
+   "カキクケコ"
+  ],
+  [
+   "sa shi su se so",
+   "さしすせそ",
+   "サシスセソ"
+  ],
+  [
+   "ta chi tsu te to",
+   "たちつてと",
+   "タチツテト"
+  ],
+  [
+   "na ni nu ne no",
+   "なにぬねの",
+   "ナニヌネノ"
+  ],
+  [
+   "ha hi fu he ho",
+   "はひふへほ",
+   "ハヒフヘホ"
+  ],
+  [
+   "ma mi mu me mo",
+   "まみむめも",
+   "マミムメモ"
+  ],
+  [
+   "ya yu yo",
+   "やゆよ",
+   "ヤユヨ"
+  ],
+  [
+   "ra ri ru re ro",
+   "らりるれろ",
+   "ラリルレロ"
+  ],
+  [
+   "wa wo n",
+   "わをん",
+   "ワヲン"
+  ]
+ ],
+ "vocab_ja": [
+  [
+   "gato",
+   "neko",
+   "ねこ"
+  ],
+  [
+   "perro",
+   "inu",
+   "いぬ"
+  ],
+  [
+   "agua",
+   "mizu",
+   "みず"
+  ],
+  [
+   "casa",
+   "ie",
+   "いえ"
+  ],
+  [
+   "libro",
+   "hon",
+   "ほん"
+  ],
+  [
+   "escuela",
+   "gakkou",
+   "がっこう"
+  ],
+  [
+   "profesor",
+   "sensei",
+   "せんせい"
+  ],
+  [
+   "estudiante",
+   "gakusei",
+   "がくせい"
+  ],
+  [
+   "amigo",
+   "tomodachi",
+   "ともだち"
+  ],
+  [
+   "arroz cocido",
+   "gohan",
+   "ごはん"
+  ],
+  [
+   "pescado",
+   "sakana",
+   "さかな"
+  ],
+  [
+   "flor",
+   "hana",
+   "はな"
+  ],
+  [
+   "montaña",
+   "yama",
+   "やま"
+  ],
+  [
+   "río",
+   "kawa",
+   "かわ"
+  ],
+  [
+   "mar",
+   "umi",
+   "うみ"
+  ],
+  [
+   "cielo",
+   "sora",
+   "そら"
+  ],
+  [
+   "lluvia",
+   "ame",
+   "あめ"
+  ],
+  [
+   "nieve",
+   "yuki",
+   "ゆき"
+  ],
+  [
+   "luna",
+   "tsuki",
+   "つき"
+  ],
+  [
+   "estrella",
+   "hoshi",
+   "ほし"
+  ],
+  [
+   "árbol",
+   "ki",
+   "き"
+  ],
+  [
+   "hoy",
+   "kyou",
+   "きょう"
+  ],
+  [
+   "mañana",
+   "ashita",
+   "あした"
+  ],
+  [
+   "ayer",
+   "kinou",
+   "きのう"
+  ],
+  [
+   "ahora",
+   "ima",
+   "いま"
+  ],
+  [
+   "dinero",
+   "okane",
+   "おかね"
+  ],
+  [
+   "tren",
+   "densha",
+   "でんしゃ"
+  ],
+  [
+   "auto",
+   "kuruma",
+   "くるま"
+  ],
+  [
+   "tienda",
+   "mise",
+   "みせ"
+  ],
+  [
+   "nombre",
+   "namae",
+   "なまえ"
+  ],
+  [
+   "persona",
+   "avance",
+   "ひと"
+  ],
+  [
+   "niño",
+   "kodomo",
+   "こども"
+  ],
+  [
+   "mano",
+   "te",
+   "て"
+  ],
+  [
+   "ojo",
+   "me",
+   "め"
+  ],
+  [
+   "boca",
+   "kuchi",
+   "くち"
+  ],
+  [
+   "oreja",
+   "mimi",
+   "みみ"
+  ],
+  [
+   "cabeza",
+   "atama",
+   "あたま"
+  ],
+  [
+   "rojo",
+   "akai",
+   "あかい"
+  ],
+  [
+   "azul",
+   "aoi",
+   "あおい"
+  ],
+  [
+   "blanco",
+   "shiroi",
+   "しろい"
+  ],
+  [
+   "negro",
+   "kuroi",
+   "くろい"
+  ],
+  [
+   "grande",
+   "ookii",
+   "おおきい"
+  ],
+  [
+   "pequeño",
+   "chiisai",
+   "ちいさい"
+  ],
+  [
+   "nuevo",
+   "atarashii",
+   "あたらしい"
+  ],
+  [
+   "frío",
+   "samui",
+   "さむい"
+  ],
+  [
+   "caluroso",
+   "atsui",
+   "あつい"
+  ],
+  [
+   "delicioso",
+   "oishii",
+   "おいしい"
+  ],
+  [
+   "bonito",
+   "kirei",
+   "きれい"
+  ],
+  [
+   "uno",
+   "ichi",
+   "いち"
+  ],
+  [
+   "dos",
+   "ni",
+   "に"
+  ],
+  [
+   "tres",
+   "san",
+   "さん"
+  ],
+  [
+   "cuatro",
+   "yon",
+   "よん"
+  ],
+  [
+   "cinco",
+   "go",
+   "ご"
+  ],
+  [
+   "seis",
+   "roku",
+   "ろく"
+  ],
+  [
+   "siete",
+   "nana",
+   "なな"
+  ],
+  [
+   "ocho",
+   "hachi",
+   "はち"
+  ],
+  [
+   "nueve",
+   "kyuu",
+   "きゅう"
+  ],
+  [
+   "diez",
+   "juu",
+   "じゅう"
+  ],
+  [
+   "cien",
+   "hyaku",
+   "ひゃく"
+  ],
+  [
+   "mil",
+   "sen",
+   "せん"
+  ],
+  [
+   "comer",
+   "taberu",
+   "たべる"
+  ],
+  [
+   "beber",
+   "nomu",
+   "のむ"
+  ],
+  [
+   "ver",
+   "miru",
+   "みる"
+  ],
+  [
+   "ir",
+   "iku",
+   "いく"
+  ],
+  [
+   "venir",
+   "kuru",
+   "くる"
+  ],
+  [
+   "hacer",
+   "suru",
+   "する"
+  ],
+  [
+   "dormir",
+   "neru",
+   "ねる"
+  ],
+  [
+   "leer",
+   "yomu",
+   "よむ"
+  ],
+  [
+   "escribir",
+   "kaku",
+   "かく"
+  ],
+  [
+   "hablar",
+   "hanasu",
+   "はなす"
+  ],
+  [
+   "escuchar",
+   "kiku",
+   "きく"
+  ],
+  [
+   "comprar",
+   "kau",
+   "かう"
+  ],
+  [
+   "sí",
+   "hai",
+   "はい"
+  ],
+  [
+   "no",
+   "iie",
+   "いいえ"
+  ],
+  [
+   "gracias",
+   "arigatou",
+   "ありがとう"
+  ],
+  [
+   "buenos días",
+   "ohayou",
+   "おはよう"
+  ],
+  [
+   "hola",
+   "konnichiwa",
+   "こんにちは"
+  ],
+  [
+   "buenas noches al saludar",
+   "konbanwa",
+   "こんばんは"
+  ],
+  [
+   "buenas noches al ir a dormir",
+   "oyasumi",
+   "おやすみ"
+  ],
+  [
+   "adiós",
+   "sayounara",
+   "さようなら"
+  ],
+  [
+   "disculpe",
+   "sumimasen",
+   "すみません"
+  ],
+  [
+   "lo siento",
+   "gomen nasai",
+   "ごめんなさい"
+  ],
+  [
+   "mucho gusto",
+   "hajimemashite",
+   "はじめまして"
+  ],
+  [
+   "por favor",
+   "onegaishimasu",
+   "おねがいします"
+  ],
+  [
+   "música",
+   "ongaku",
+   "おんがく"
+  ],
+  [
+   "canción",
+   "uta",
+   "うた"
+  ],
+  [
+   "habitación",
+   "heya",
+   "へや"
+  ],
+  [
+   "clima",
+   "tenki",
+   "てんき"
+  ],
+  [
+   "café",
+   "koohii",
+   "コーヒー"
+  ],
+  [
+   "pan",
+   "pan",
+   "パン"
+  ],
+  [
+   "televisión",
+   "terebi",
+   "テレビ"
+  ],
+  [
+   "computador",
+   "pasokon",
+   "パソコン"
+  ],
+  [
+   "cerveza",
+   "biiru",
+   "ビール"
+  ],
+  [
+   "hotel",
+   "hoteru",
+   "ホテル"
+  ],
+  [
+   "helado",
+   "aisu",
+   "アイス"
+  ],
+  [
+   "cámara",
+   "kamera",
+   "カメラ"
+  ],
+  [
+   "internet",
+   "intaanetto",
+   "インターネット"
+  ]
+ ],
+ "vocab_en": [
+  [
+   "gato",
+   "cat",
+   "cat"
+  ],
+  [
+   "perro",
+   "dog",
+   "dog"
+  ],
+  [
+   "casa",
+   "house",
+   "jaus"
+  ],
+  [
+   "agua",
+   "water",
+   "guóter"
+  ],
+  [
+   "libro",
+   "book",
+   "buk"
+  ],
+  [
+   "manzana",
+   "apple",
+   "ápol"
+  ],
+  [
+   "rojo",
+   "red",
+   "red"
+  ],
+  [
+   "azul",
+   "blue",
+   "blu"
+  ],
+  [
+   "verde",
+   "green",
+   "grin"
+  ],
+  [
+   "amarillo",
+   "yellow",
+   "iélou"
+  ],
+  [
+   "negro",
+   "black",
+   "blak"
+  ],
+  [
+   "blanco",
+   "white",
+   "guáit"
+  ],
+  [
+   "grande",
+   "big",
+   "big"
+  ],
+  [
+   "pequeño",
+   "small",
+   "smol"
+  ],
+  [
+   "día",
+   "day",
+   "déi"
+  ],
+  [
+   "noche",
+   "night",
+   "náit"
+  ],
+  [
+   "semana",
+   "week",
+   "uík"
+  ],
+  [
+   "mes",
+   "month",
+   "monz"
+  ],
+  [
+   "año",
+   "year",
+   "yíar"
+  ],
+  [
+   "hoy",
+   "today",
+   "tudéi"
+  ],
+  [
+   "mañana",
+   "tomorrow",
+   "tumórou"
+  ],
+  [
+   "ayer",
+   "yesterday",
+   "iésterdei"
+  ],
+  [
+   "lunes",
+   "monday",
+   "móndei"
+  ],
+  [
+   "martes",
+   "tuesday",
+   "tiúsdei"
+  ],
+  [
+   "miércoles",
+   "wednesday",
+   "uénsdei"
+  ],
+  [
+   "jueves",
+   "thursday",
+   "zérsdei"
+  ],
+  [
+   "viernes",
+   "friday",
+   "fráidei"
+  ],
+  [
+   "sábado",
+   "saturday",
+   "sáturdei"
+  ],
+  [
+   "domingo",
+   "sunday",
+   "sándei"
+  ],
+  [
+   "reunión",
+   "meeting",
+   "míting"
+  ],
+  [
+   "plazo",
+   "deadline",
+   "dédlain"
+  ],
+  [
+   "informe",
+   "report",
+   "ripórt"
+  ],
+  [
+   "computador",
+   "computer",
+   "compiúter"
+  ],
+  [
+   "teclado",
+   "keyboard",
+   "kíbord"
+  ],
+  [
+   "pantalla",
+   "screen",
+   "skrín"
+  ],
+  [
+   "contraseña",
+   "password",
+   "pásuord"
+  ],
+  [
+   "archivo",
+   "file",
+   "fáil"
+  ],
+  [
+   "carpeta",
+   "folder",
+   "fóulder"
+  ],
+  [
+   "descargar",
+   "download",
+   "dáunloud"
+  ],
+  [
+   "guardar",
+   "save",
+   "séiv"
+  ],
+  [
+   "borrar",
+   "delete",
+   "dilít"
+  ],
+  [
+   "buscar",
+   "search",
+   "serch"
+  ],
+  [
+   "ayuda",
+   "help",
+   "jelp"
+  ],
+  [
+   "comprar",
+   "buy",
+   "bái"
+  ],
+  [
+   "vender",
+   "sell",
+   "sel"
+  ],
+  [
+   "comer",
+   "eat",
+   "it"
+  ],
+  [
+   "beber",
+   "drink",
+   "drink"
+  ],
+  [
+   "dormir",
+   "sleep",
+   "slip"
+  ],
+  [
+   "correr",
+   "run",
+   "ran"
+  ],
+  [
+   "caminar",
+   "walk",
+   "uók"
+  ],
+  [
+   "leer",
+   "read",
+   "rid"
+  ],
+  [
+   "escribir",
+   "write",
+   "ráit"
+  ],
+  [
+   "hablar",
+   "speak",
+   "spik"
+  ],
+  [
+   "escuchar",
+   "listen",
+   "lísen"
+  ],
+  [
+   "aprender",
+   "learn",
+   "lern"
+  ],
+  [
+   "enseñar",
+   "teach",
+   "tich"
+  ],
+  [
+   "olvidar",
+   "forget",
+   "forguét"
+  ],
+  [
+   "recordar",
+   "remember",
+   "rimémber"
+  ],
+  [
+   "abrir",
+   "open",
+   "óupen"
+  ],
+  [
+   "cerrar",
+   "close",
+   "clóus"
+  ],
+  [
+   "terminar",
+   "finish",
+   "fínish"
+  ],
+  [
+   "hermano",
+   "brother",
+   "bróder"
+  ],
+  [
+   "hermana",
+   "sister",
+   "síster"
+  ],
+  [
+   "madre",
+   "mother",
+   "móder"
+  ],
+  [
+   "padre",
+   "father",
+   "fáder"
+  ],
+  [
+   "amigo",
+   "friend",
+   "frend"
+  ],
+  [
+   "hombre",
+   "man",
+   "man"
+  ],
+  [
+   "mujer",
+   "woman",
+   "wúman"
+  ],
+  [
+   "cabeza",
+   "head",
+   "jed"
+  ],
+  [
+   "mano",
+   "hand",
+   "jand"
+  ],
+  [
+   "ojo",
+   "eye",
+   "ái"
+  ],
+  [
+   "corazón",
+   "heart",
+   "jart"
+  ],
+  [
+   "feliz",
+   "happy",
+   "jápi"
+  ],
+  [
+   "triste",
+   "sad",
+   "sad"
+  ],
+  [
+   "cansado",
+   "tired",
+   "táierd"
+  ],
+  [
+   "hambriento",
+   "hungry",
+   "jángri"
+  ],
+  [
+   "enojado",
+   "angry",
+   "ángri"
+  ],
+  [
+   "rápido",
+   "fast",
+   "fast"
+  ],
+  [
+   "lento",
+   "slow",
+   "slóu"
+  ],
+  [
+   "fácil",
+   "easy",
+   "ísi"
+  ],
+  [
+   "difícil",
+   "difficult",
+   "dífikult"
+  ],
+  [
+   "barato",
+   "cheap",
+   "chip"
+  ],
+  [
+   "caro",
+   "expensive",
+   "ekspénsiv"
+  ],
+  [
+   "nuevo",
+   "new",
+   "niú"
+  ],
+  [
+   "viejo",
+   "old",
+   "óuld"
+  ],
+  [
+   "caliente",
+   "hot",
+   "jot"
+  ],
+  [
+   "frío",
+   "cold",
+   "kóuld"
+  ],
+  [
+   "ciudad",
+   "city",
+   "síti"
+  ],
+  [
+   "país",
+   "country",
+   "kántri"
+  ],
+  [
+   "calle",
+   "street",
+   "strit"
+  ],
+  [
+   "tienda",
+   "store",
+   "stor"
+  ],
+  [
+   "cocina",
+   "kitchen",
+   "kíchen"
+  ],
+  [
+   "ventana",
+   "window",
+   "uíndou"
+  ],
+  [
+   "puerta",
+   "door",
+   "dor"
+  ],
+  [
+   "silla",
+   "chair",
+   "cher"
+  ],
+  [
+   "mesa",
+   "table",
+   "téibol"
+  ],
+  [
+   "cuchara",
+   "spoon",
+   "spun"
+  ],
+  [
+   "tenedor",
+   "fork",
+   "fork"
+  ],
+  [
+   "cuchillo",
+   "knife",
+   "náif"
+  ],
+  [
+   "pan",
+   "bread",
+   "bred"
+  ],
+  [
+   "leche",
+   "milk",
+   "milk"
+  ],
+  [
+   "queso",
+   "cheese",
+   "chis"
+  ],
+  [
+   "pollo",
+   "chicken",
+   "chíken"
+  ],
+  [
+   "pescado",
+   "fish",
+   "fish"
+  ],
+  [
+   "arroz",
+   "rice",
+   "ráis"
+  ],
+  [
+   "huevo",
+   "egg",
+   "eg"
+  ],
+  [
+   "lluvia",
+   "rain",
+   "réin"
+  ],
+  [
+   "sol",
+   "sun",
+   "san"
+  ],
+  [
+   "luna",
+   "moon",
+   "mun"
+  ],
+  [
+   "estrella",
+   "star",
+   "star"
+  ],
+  [
+   "mar",
+   "sea",
+   "si"
+  ],
+  [
+   "cielo",
+   "sky",
+   "skái"
+  ],
+  [
+   "árbol",
+   "tree",
+   "tri"
+  ],
+  [
+   "flor",
+   "flower",
+   "fláuer"
+  ],
+  [
+   "montaña",
+   "mountain",
+   "máuntein"
+  ],
+  [
+   "río",
+   "river",
+   "ríver"
+  ]
+ ],
+ "verbos_en": [
+  [
+   "go",
+   "went"
+  ],
+  [
+   "eat",
+   "ate"
+  ],
+  [
+   "see",
+   "saw"
+  ],
+  [
+   "have",
+   "had"
+  ],
+  [
+   "do",
+   "did"
+  ],
+  [
+   "make",
+   "made"
+  ],
+  [
+   "take",
+   "took"
+  ],
+  [
+   "come",
+   "came"
+  ],
+  [
+   "buy",
+   "bought"
+  ],
+  [
+   "think",
+   "thought"
+  ],
+  [
+   "write",
+   "wrote"
+  ],
+  [
+   "speak",
+   "spoke"
+  ],
+  [
+   "drink",
+   "drank"
+  ],
+  [
+   "sleep",
+   "slept"
+  ],
+  [
+   "know",
+   "knew"
+  ],
+  [
+   "give",
+   "gave"
+  ],
+  [
+   "get",
+   "got"
+  ],
+  [
+   "say",
+   "said"
+  ],
+  [
+   "find",
+   "found"
+  ],
+  [
+   "tell",
+   "told"
+  ],
+  [
+   "leave",
+   "left"
+  ],
+  [
+   "begin",
+   "began"
+  ],
+  [
+   "run",
+   "ran"
+  ],
+  [
+   "send",
+   "sent"
+  ],
+  [
+   "pay",
+   "paid"
+  ],
+  [
+   "meet",
+   "met"
+  ],
+  [
+   "sing",
+   "sang"
+  ],
+  [
+   "swim",
+   "swam"
+  ],
+  [
+   "teach",
+   "taught"
+  ],
+  [
+   "forget",
+   "forgot"
+  ]
+ ],
+ "materias": {
+  "japones": {
+   "nombre": "japonés",
+   "lecciones": [
+    "El japonés usa tres escrituras: hiragana para palabras japonesas y gramática, katakana para palabras extranjeras, y kanji, que son ideogramas de origen chino. Se empieza siempre por el hiragana.",
+    "Para presentarte se dice はじめまして (hajimemashite), que es mucho gusto, y después わたしは… です (watashi wa… desu), que es yo soy… Por ejemplo: watashi wa Claude desu.",
+    "La partícula は se escribe con ha pero se lee wa cuando marca el tema de la frase. Por eso こんにちは se lee konnichiwa.",
+    "En japonés el verbo va al final: わたしは ごはんを たべます (watashi wa gohan wo tabemasu), yo como arroz. La partícula を (wo) marca lo que se come, se bebe o se ve.",
+    "Para preguntar se agrega か (ka) al final: これは なんですか (kore wa nan desu ka), ¿qué es esto? No se usa signo de interrogación en el japonés tradicional.",
+    "Los adjetivos que terminan en い, como おいしい (oishii, delicioso) y さむい (samui, frío), van antes del sustantivo: おいしい ごはん, comida rica.",
+    "Hay dos formas de dar las buenas noches: こんばんは (konbanwa) al saludar en la noche, y おやすみ (oyasumi) al irse a dormir.",
+    "Antes de comer se dice いただきます (itadakimasu) y al terminar ごちそうさま (gochisousama), para agradecer la comida.",
+    "Para pedir algo con cortesía se agrega おねがいします (onegaishimasu): コーヒー おねがいします, un café, por favor.",
+    "Para contar del uno al diez: ichi, ni, san, yon, go, roku, nana, hachi, kyuu, juu. El cuatro y el siete tienen dos lecturas: yon o shi, y nana o shichi."
+   ],
+   "preguntas": [
+    [
+     "¿Qué escritura japonesa se usa para palabras extranjeras como café o televisión?",
+     "katakana",
+     "El katakana se usa para palabras extranjeras: コーヒー (koohii) es café."
+    ],
+    [
+     "¿Qué escritura japonesa se aprende primero?",
+     "hiragana",
+     "Se empieza por el hiragana: con él se escribe todo el japonés básico."
+    ],
+    [
+     "¿Cómo se lee la partícula は cuando marca el tema de la frase: ha o wa?",
+     "wa",
+     "Se escribe ha pero se lee wa: watashi wa Claude desu."
+    ],
+    [
+     "¿Qué sílaba se agrega al final para hacer una pregunta en japonés?",
+     "ka",
+     "か (ka) al final convierte la frase en pregunta."
+    ],
+    [
+     "¿Qué se dice antes de comer en Japón?",
+     "itadakimasu",
+     "いただきます (itadakimasu) agradece la comida antes de comer."
+    ],
+    [
+     "¿Qué se dice al terminar de comer?",
+     "gochisousama|gochisosama|gochisousama deshita",
+     "ごちそうさま (gochisousama), gracias por la comida."
+    ],
+    [
+     "En japonés, ¿el verbo va al principio o al final de la frase?",
+     "al final|final",
+     "El verbo va al final: gohan wo tabemasu."
+    ],
+    [
+     "¿Cómo se dice yo soy Claude en japonés?",
+     "watashi wa Claude desu|watashi wa claude desu",
+     "わたしは ミク です (watashi wa Claude desu)."
+    ],
+    [
+     "¿Qué significa これは なんですか, kore wa nan desu ka?",
+     "qué es esto|que es esto",
+     "Kore = esto, nan = qué, desu = es, ka = pregunta."
+    ],
+    [
+     "¿Cuál es la otra lectura del número cuatro, además de yon?",
+     "shi",
+     "El cuatro se lee yon o shi; se prefiere yon porque shi suena a muerte."
+    ],
+    [
+     "¿Cuál es la otra lectura del número siete, además de nana?",
+     "shichi",
+     "El siete se lee nana o shichi."
+    ],
+    [
+     "¿Qué significa sensei?",
+     "profesor|profesora|maestro|maestra",
+     "せんせい (sensei) es profesor o maestro, y también se usa para médicos."
+    ],
+    [
+     "¿Qué se dice en japonés al irse a dormir?",
+     "oyasumi|oyasuminasai|oyasumi nasai",
+     "おやすみ (oyasumi), buenas noches al acostarse."
+    ]
+   ]
+  },
+  "hiragana": {
+   "nombre": "hiragana",
+   "lecciones": [],
+   "preguntas": []
+  },
+  "katakana": {
+   "nombre": "katakana",
+   "lecciones": [],
+   "preguntas": [
+    [
+     "¿Qué significa la palabra en katakana テレビ (terebi)?",
+     "televisión|television|tele",
+     "テレビ viene del inglés television."
+    ],
+    [
+     "¿Qué significa la palabra en katakana パソコン (pasokon)?",
+     "computador|computadora|pc|ordenador",
+     "Viene de personal computer."
+    ],
+    [
+     "¿Qué significa la palabra en katakana ビール (biiru)?",
+     "cerveza",
+     "Viene del inglés beer."
+    ],
+    [
+     "¿Qué significa la palabra en katakana アイス (aisu)?",
+     "helado|hielo",
+     "Viene de ice cream; también se usa para hielo."
+    ],
+    [
+     "¿Qué significa la palabra en katakana カメラ (kamera)?",
+     "cámara|camara",
+     "Viene del inglés camera."
+    ],
+    [
+     "¿Qué significa la palabra en katakana ホテル (hoteru)?",
+     "hotel",
+     "El japonés no tiene l: usa r."
+    ],
+    [
+     "¿Qué significa la palabra en katakana コーヒー (koohii)?",
+     "café|cafe",
+     "La raya ー alarga la vocal: koo-hii."
+    ],
+    [
+     "En katakana, ¿qué hace la raya larga ー?",
+     "alarga la vocal|alargar la vocal|alarga|alargar",
+     "La raya ー alarga la vocal anterior."
+    ]
+   ]
+  },
+  "ingles": {
+   "nombre": "inglés",
+   "lecciones": [
+    "El verbo to be es ser o estar: I am (yo soy), you are (tú eres), he is o she is (él es, ella es), we are, they are. Ejemplo: I am tired, estoy cansado.",
+    "En presente, con he, she o it se agrega una s al verbo: I work, pero she works. Es el error más común de los hispanohablantes.",
+    "Para preguntar en presente se usa do o does: Do you like coffee? ¿Te gusta el café? Con he o she se usa does: Does she work here?",
+    "Para negar: I don't know, no sé. She doesn't know, ella no sabe. Don't es do not y doesn't es does not.",
+    "El pasado de los verbos regulares termina en ed: work, worked; play, played. Los irregulares se aprenden de memoria: go, went; eat, ate.",
+    "Ojo con los falsos amigos: library es biblioteca, no librería. Actually es en realidad, no actualmente. Embarrassed es avergonzado, no embarazada.",
+    "Para pedir algo con cortesía: Could you help me, please? ¿Podrías ayudarme, por favor? Could suena más amable que can.",
+    "En el trabajo: deadline es plazo, meeting es reunión, report es informe y schedule es calendario o programación. Por ejemplo: The deadline is on Friday.",
+    "Para el futuro se usa will: I will call you, te llamaré. Para planes ya decididos: I am going to travel, voy a viajar.",
+    "Los adjetivos van antes del sustantivo: a red car, un auto rojo. Y no cambian en plural: two red cars."
+   ],
+   "preguntas": [
+    [
+     "¿Cómo se dice yo soy en inglés?",
+     "I am|i am|i m",
+     "I am, o abreviado I'm."
+    ],
+    [
+     "Completa: she ___ here. ¿Work o works?",
+     "works",
+     "Con he, she o it el verbo lleva s: she works."
+    ],
+    [
+     "¿Qué significa library?",
+     "biblioteca",
+     "Library es biblioteca; librería es bookstore."
+    ],
+    [
+     "¿Qué significa actually?",
+     "en realidad|realmente|de hecho",
+     "Actually es en realidad; actualmente es currently."
+    ],
+    [
+     "¿Qué significa embarrassed?",
+     "avergonzado|avergonzada|con verguenza",
+     "Embarrassed es avergonzado; embarazada es pregnant."
+    ],
+    [
+     "¿Cómo se dice embarazada en inglés?",
+     "pregnant",
+     "Pregnant; embarrassed es avergonzado."
+    ],
+    [
+     "¿Qué significa realize?",
+     "darse cuenta|darme cuenta|notar",
+     "Realize es darse cuenta; realizar algo es carry out."
+    ],
+    [
+     "¿Cómo se dice biblioteca en inglés?",
+     "library",
+     "Library."
+    ],
+    [
+     "¿Cómo se dice librería en inglés?",
+     "bookstore|bookshop",
+     "Bookstore."
+    ],
+    [
+     "¿Qué significa schedule?",
+     "horario|calendario|programacion|agenda|cronograma",
+     "Schedule es horario o calendario."
+    ],
+    [
+     "¿Qué palabra se usa para preguntar en presente con you: do o does?",
+     "do",
+     "Do you...? Con he o she: does."
+    ],
+    [
+     "¿Cuál es la forma negativa de I know?",
+     "I don't know|i don t know|i do not know|i dont know",
+     "I don't know."
+    ],
+    [
+     "¿Cuál es la forma negativa de she knows?",
+     "She doesn't know|she doesn t know|she does not know|she doesnt know",
+     "She doesn't know: el does se lleva la s."
+    ],
+    [
+     "¿Qué significa could you help me?",
+     "¿podrías ayudarme?|podrias ayudarme|puedes ayudarme|me podrias ayudar|podria ayudarme",
+     "Could you help me? Es la forma amable."
+    ],
+    [
+     "¿Qué significa sensible?",
+     "sensato|razonable",
+     "Sensible es sensato; sensible en español es sensitive."
+    ],
+    [
+     "¿Qué significa carpet?",
+     "alfombra",
+     "Carpet es alfombra; carpeta es folder."
+    ],
+    [
+     "¿Qué significa exit?",
+     "salida",
+     "Exit es salida; éxito es success."
+    ],
+    [
+     "¿Cómo se dice éxito en inglés?",
+     "success",
+     "Success; exit es salida."
+    ],
+    [
+     "¿Cómo se dice dos autos rojos en inglés?",
+     "two red cars",
+     "El adjetivo no cambia en plural: two red cars."
+    ],
+    [
+     "¿Cómo se dice te llamaré en inglés?",
+     "I will call you|i will call you|i ll call you",
+     "I will call you."
+    ]
+   ]
+  },
+  "matematicas": {
+   "nombre": "matemáticas",
+   "lecciones": [
+    "Truco para multiplicar por 5: multiplica por 10 y divide por 2. Por ejemplo, 48 por 5: 480 dividido en 2 da 240.",
+    "Truco para multiplicar por 9: multiplica por 10 y resta el número. 9 por 23: 230 menos 23 da 207.",
+    "Truco para multiplicar por 11 un número de dos cifras: separa las cifras y pon su suma al medio. 11 por 36: 3, 3 más 6 es 9, 6. Da 396.",
+    "El 10 por ciento de algo es correr la coma un lugar: el 10 por ciento de 350 es 35. El 5 por ciento es la mitad de eso: 17,5.",
+    "El IVA en Chile es 19 por ciento. Para sacar el IVA de un neto, multiplica por 0,19. Para pasar de neto a total, multiplica por 1,19.",
+    "Regla de tres: si 3 cuadernos cuestan 1.500 pesos, uno cuesta 500, y 7 cuestan 3.500. Primero se saca lo que vale uno.",
+    "Para sumar de cabeza, redondea y corrige: 198 más 57 es 200 más 57, menos 2. Da 255.",
+    "Un número es divisible por 3 si la suma de sus cifras es divisible por 3. 123: 1 más 2 más 3 es 6, así que sí.",
+    "El cuadrado de un número terminado en 5: toma lo de adelante, multiplícalo por el siguiente y agrega 25. 35 al cuadrado: 3 por 4 es 12, da 1.225.",
+    "Para restar de cabeza, completa hasta la decena: 83 menos 47 es 3 hasta 50, más 33 hasta 83. En total 36."
+   ],
+   "preguntas": [
+    [
+     "¿Cuántos lados tiene un hexágono?",
+     "6",
+     "Hexa significa seis."
+    ],
+    [
+     "¿Cuántos grados suman los ángulos interiores de un triángulo?",
+     "180",
+     "Siempre suman 180 grados."
+    ],
+    [
+     "¿Cuántos grados tiene un ángulo recto?",
+     "90",
+     "Un ángulo recto mide 90 grados."
+    ],
+    [
+     "¿Cuántos lados tiene un pentágono?",
+     "5",
+     "Penta significa cinco."
+    ],
+    [
+     "¿Qué es mayor, un medio o un tercio?",
+     "un medio|medio|1/2",
+     "Un medio es 0,5 y un tercio es 0,33."
+    ],
+    [
+     "¿Cuántos minutos tiene un día?",
+     "1440",
+     "24 horas por 60 minutos: 1.440."
+    ],
+    [
+     "¿Cuántos segundos tiene una hora?",
+     "3600",
+     "60 por 60: 3.600."
+    ],
+    [
+     "¿Cuántos días tiene un año bisiesto?",
+     "366",
+     "Febrero tiene 29 días."
+    ],
+    [
+     "¿Cuál es el único número primo par?",
+     "2",
+     "El 2; todos los demás pares se dividen por 2."
+    ],
+    [
+     "¿Es 91 un número primo? Responde sí o no.",
+     "no",
+     "91 es 7 por 13."
+    ],
+    [
+     "¿Es 97 un número primo? Responde sí o no.",
+     "si",
+     "97 solo se divide por 1 y por sí mismo."
+    ],
+    [
+     "Si algo cuesta 10.000 pesos neto, ¿cuánto es con IVA del 19 por ciento?",
+     "11900",
+     "10.000 por 1,19 = 11.900."
+    ]
+   ]
+  },
+  "cultura": {
+   "nombre": "cultura general",
+   "lecciones": [
+    "El océano Pacífico es el más grande del mundo: cubre cerca de un tercio de la superficie de la Tierra. Chile tiene más de 4.000 kilómetros de costa en él.",
+    "Asia es el continente más grande y más poblado. Rusia es el país más grande por superficie, y está entre Europa y Asia.",
+    "El monte Everest, en el Himalaya, es la montaña más alta del mundo, con unos 8.849 metros. En América, la más alta es el Aconcagua, en Argentina, con unos 6.961 metros.",
+    "El desierto de Atacama, en el norte de Chile, es el desierto no polar más árido del mundo. Por su cielo limpio tiene varios de los observatorios astronómicos más importantes.",
+    "Chile tiene dos premios Nobel de Literatura: Gabriela Mistral en 1945, la primera persona latinoamericana en recibirlo, y Pablo Neruda en 1971.",
+    "Don Quijote de la Mancha lo escribió Miguel de Cervantes y se publicó en 1605. Es considerada la primera novela moderna.",
+    "Leonardo da Vinci pintó la Mona Lisa, o Gioconda, que está en el Museo del Louvre, en París.",
+    "La moneda de Japón es el yen, la del Reino Unido la libra esterlina y la de gran parte de la Unión Europea el euro."
+   ],
+   "preguntas": [
+    [
+     "¿Cuál es la capital de Francia?",
+     "París|paris",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Alemania?",
+     "Berlín|berlin",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Italia?",
+     "Roma|roma",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de España?",
+     "Madrid|madrid",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Japón?",
+     "Tokio|tokio|tokyo",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Argentina?",
+     "Buenos Aires|buenos aires",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Perú?",
+     "Lima|lima",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Brasil?",
+     "Brasilia|brasilia",
+     "No es Río de Janeiro: es Brasilia desde 1960."
+    ],
+    [
+     "¿Cuál es la capital de Canadá?",
+     "Ottawa|ottawa|otawa",
+     "No es Toronto: es Ottawa."
+    ],
+    [
+     "¿Cuál es la capital de Australia?",
+     "Canberra|canberra|camberra",
+     "No es Sídney: es Canberra."
+    ],
+    [
+     "¿Cuál es la capital de Colombia?",
+     "Bogotá|bogota",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Uruguay?",
+     "Montevideo|montevideo",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Paraguay?",
+     "Asunción|asuncion",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Ecuador?",
+     "Quito|quito",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Venezuela?",
+     "Caracas|caracas",
+     ""
+    ],
+    [
+     "¿Cuál es la capital del Reino Unido?",
+     "Londres|londres",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Portugal?",
+     "Lisboa|lisboa",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Rusia?",
+     "Moscú|moscu",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Corea del Sur?",
+     "Seúl|seul",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Egipto?",
+     "El Cairo|el cairo|cairo",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Turquía?",
+     "Ankara|ankara",
+     "No es Estambul: es Ankara."
+    ],
+    [
+     "¿Cuál es la capital de Nueva Zelanda?",
+     "Wellington|wellington",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de China?",
+     "Pekín|pekin|beijing",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de Estados Unidos?",
+     "Washington|washington",
+     ""
+    ],
+    [
+     "¿Cuál es el océano más grande del mundo?",
+     "el Pacífico|pacifico|el pacifico",
+     ""
+    ],
+    [
+     "¿Cuál es el continente más grande?",
+     "Asia|asia",
+     ""
+    ],
+    [
+     "¿Cuál es el país más grande del mundo por superficie?",
+     "Rusia|rusia",
+     ""
+    ],
+    [
+     "¿Cuál es la montaña más alta del mundo?",
+     "el Everest|everest|el everest|monte everest",
+     ""
+    ],
+    [
+     "¿Cuál es la montaña más alta de América?",
+     "el Aconcagua|aconcagua|el aconcagua",
+     "Está en Argentina, cerca de la frontera con Chile."
+    ],
+    [
+     "¿Cuál es el desierto no polar más árido del mundo?",
+     "Atacama|atacama|el desierto de atacama",
+     ""
+    ],
+    [
+     "¿Qué río es el más caudaloso del mundo?",
+     "el Amazonas|amazonas|el amazonas",
+     ""
+    ],
+    [
+     "¿Quién pintó la Mona Lisa?",
+     "Leonardo da Vinci|leonardo da vinci|da vinci|leonardo",
+     ""
+    ],
+    [
+     "¿Quién escribió Don Quijote de la Mancha?",
+     "Miguel de Cervantes|miguel de cervantes|cervantes",
+     ""
+    ],
+    [
+     "¿Quién escribió Cien años de soledad?",
+     "Gabriel García Márquez|gabriel garcia marquez|garcia marquez|gabo",
+     ""
+    ],
+    [
+     "¿Quién escribió Romeo y Julieta?",
+     "Shakespeare|shakespeare|william shakespeare",
+     ""
+    ],
+    [
+     "¿Qué chilena fue la primera persona latinoamericana en ganar el Nobel de Literatura?",
+     "Gabriela Mistral|gabriela mistral|mistral",
+     "Lo ganó en 1945."
+    ],
+    [
+     "¿En qué año ganó Pablo Neruda el Nobel de Literatura?",
+     "1971",
+     ""
+    ],
+    [
+     "¿Cuál es la moneda de Japón?",
+     "el yen|yen|el yen",
+     ""
+    ],
+    [
+     "¿Cuál es la moneda del Reino Unido?",
+     "la libra esterlina|libra|libra esterlina",
+     ""
+    ],
+    [
+     "¿Cuántos jugadores tiene en la cancha un equipo de fútbol?",
+     "11",
+     ""
+    ],
+    [
+     "¿Cada cuántos años se juega el Mundial de fútbol?",
+     "4",
+     ""
+    ],
+    [
+     "¿Qué instrumento tiene normalmente 88 teclas?",
+     "el piano|piano|el piano",
+     ""
+    ],
+    [
+     "¿En qué museo está la Mona Lisa?",
+     "el Louvre|louvre|el louvre|museo del louvre",
+     ""
+    ]
+   ]
+  },
+  "ciencia": {
+   "nombre": "ciencia",
+   "lecciones": [
+    "La fotosíntesis es el proceso en que las plantas usan la luz del sol, el agua y el dióxido de carbono para fabricar su alimento, y liberan oxígeno.",
+    "El sistema solar tiene ocho planetas: Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno. Plutón se reclasificó como planeta enano en 2006.",
+    "El agua, H2O, tiene dos átomos de hidrógeno y uno de oxígeno. A nivel del mar hierve a 100 grados y se congela a 0.",
+    "El cuerpo humano adulto tiene 206 huesos. El órgano más grande es la piel y el corazón bombea la sangre por todo el cuerpo.",
+    "La luz viaja a unos 300.000 kilómetros por segundo, mucho más rápido que el sonido, que en el aire va a unos 343 metros por segundo. Por eso ves el rayo antes de oír el trueno.",
+    "Las ballenas y los delfines son mamíferos, no peces: respiran aire y alimentan a sus crías con leche. Los murciélagos también son mamíferos, no aves.",
+    "Isaac Newton formuló la ley de la gravitación universal y Albert Einstein la teoría de la relatividad.",
+    "El pH mide qué tan ácido es algo: 7 es neutro, menos de 7 es ácido, como el limón, y más de 7 es básico, como el jabón."
+   ],
+   "preguntas": [
+    [
+     "¿Cuál es el planeta más cercano al Sol?",
+     "Mercurio|mercurio",
+     ""
+    ],
+    [
+     "¿Cuál es el planeta más grande del sistema solar?",
+     "Júpiter|jupiter",
+     ""
+    ],
+    [
+     "¿Qué planeta es conocido como el planeta rojo?",
+     "Marte|marte",
+     ""
+    ],
+    [
+     "¿Cuántos planetas tiene el sistema solar?",
+     "8",
+     ""
+    ],
+    [
+     "¿Cuál es la fórmula química del agua?",
+     "H2O|h2o|h dos o|hache dos o",
+     ""
+    ],
+    [
+     "¿Cómo se llama el proceso con que las plantas fabrican su alimento con la luz?",
+     "la fotosíntesis|fotosintesis|la fotosintesis",
+     ""
+    ],
+    [
+     "¿Qué gas liberan las plantas en la fotosíntesis?",
+     "oxígeno|oxigeno",
+     ""
+    ],
+    [
+     "¿Qué gas absorben las plantas del aire para la fotosíntesis?",
+     "dióxido de carbono|dioxido de carbono|co2|ce o dos",
+     ""
+    ],
+    [
+     "¿Cuántos huesos tiene un ser humano adulto?",
+     "206",
+     ""
+    ],
+    [
+     "¿Cuál es el órgano más grande del cuerpo humano?",
+     "la piel|piel|la piel",
+     ""
+    ],
+    [
+     "¿Qué órgano bombea la sangre?",
+     "el corazón|corazon|el corazon",
+     ""
+    ],
+    [
+     "¿A cuántos grados hierve el agua a nivel del mar?",
+     "100",
+     ""
+    ],
+    [
+     "¿A cuántos grados se congela el agua?",
+     "0",
+     ""
+    ],
+    [
+     "¿Cuál es el símbolo químico del oro?",
+     "Au|au",
+     "Viene del latín aurum."
+    ],
+    [
+     "¿Cuál es el símbolo químico de la plata?",
+     "Ag|ag",
+     "Viene del latín argentum."
+    ],
+    [
+     "¿Cuál es el símbolo químico del hierro?",
+     "Fe|fe",
+     "Viene del latín ferrum."
+    ],
+    [
+     "¿Cuál es el símbolo químico del sodio?",
+     "Na|na",
+     "Viene del latín natrium."
+    ],
+    [
+     "¿Quién formuló la ley de la gravitación universal?",
+     "Newton|newton|isaac newton",
+     ""
+    ],
+    [
+     "¿Quién propuso la teoría de la relatividad?",
+     "Einstein|einstein|albert einstein",
+     ""
+    ],
+    [
+     "¿Es la ballena un pez? Responde sí o no.",
+     "no",
+     "Es un mamífero: respira aire."
+    ],
+    [
+     "¿Es el murciélago un ave? Responde sí o no.",
+     "no",
+     "Es un mamífero."
+    ],
+    [
+     "¿Viaja la luz más rápido que el sonido? Responde sí o no.",
+     "si",
+     "Por eso ves el rayo antes de oír el trueno."
+    ],
+    [
+     "¿Cuál es el animal terrestre más rápido?",
+     "el guepardo|guepardo|el guepardo|chita",
+     ""
+    ],
+    [
+     "¿Cuántos cromosomas tiene normalmente una célula humana?",
+     "46",
+     "23 pares."
+    ],
+    [
+     "¿Qué pH tiene una sustancia neutra?",
+     "7",
+     ""
+    ],
+    [
+     "¿Cómo se llama el satélite natural de la Tierra?",
+     "la Luna|luna|la luna",
+     ""
+    ],
+    [
+     "¿En qué unidad se mide la corriente eléctrica?",
+     "el amperio|amperio|amperios|ampere|amper",
+     ""
+    ],
+    [
+     "¿En qué año se reclasificó Plutón como planeta enano?",
+     "2006",
+     ""
+    ]
+   ]
+  },
+  "historia": {
+   "nombre": "historia de Chile",
+   "lecciones": [
+    "Diego de Almagro fue el primer conquistador español en llegar a Chile, en 1536. Pedro de Valdivia fundó Santiago el 12 de febrero de 1541.",
+    "Lautaro fue un líder mapuche que había servido a Valdivia y conocía las tácticas españolas. En 1553 lo derrotó en la batalla de Tucapel.",
+    "El 18 de septiembre de 1810 se formó la Primera Junta Nacional de Gobierno. Por eso celebramos las Fiestas Patrias ese día; el 19 es el Día de las Glorias del Ejército.",
+    "En 1814 los patriotas perdieron en Rancagua y empezó la Reconquista española. En 1817 el Ejército de los Andes ganó en Chacabuco, y el 5 de abril de 1818 la batalla de Maipú aseguró la independencia, proclamada ese mismo año.",
+    "Bernardo O'Higgins es considerado el Padre de la Patria. Fue Director Supremo entre 1817 y 1823. En 1823 Chile abolió la esclavitud, uno de los primeros países de América en hacerlo.",
+    "La Guerra del Pacífico, entre 1879 y 1883, enfrentó a Chile con Perú y Bolivia. El 21 de mayo de 1879 Arturo Prat murió en el Combate Naval de Iquique, al mando de la Esmeralda.",
+    "Isla de Pascua, Rapa Nui, se incorporó a Chile en 1888, gracias al capitán Policarpo Toro.",
+    "El 22 de mayo de 1960 ocurrió el terremoto de Valdivia, de magnitud 9,5: el más fuerte registrado en la historia de la humanidad.",
+    "El 11 de septiembre de 1973 un golpe de Estado derrocó al presidente Salvador Allende. En el plebiscito del 5 de octubre de 1988 ganó el No, y en 1990 asumió Patricio Aylwin.",
+    "Michelle Bachelet fue la primera mujer presidenta de Chile, desde 2006. Las mujeres votaron por primera vez en una elección presidencial en 1952, tras la ley de 1949.",
+    "Chile tiene 16 regiones desde 2018, cuando se creó la Región de Ñuble, con capital en Chillán."
+   ],
+   "preguntas": [
+    [
+     "¿Quién fundó Santiago?",
+     "Pedro de Valdivia|pedro de valdivia|valdivia",
+     "El 12 de febrero de 1541."
+    ],
+    [
+     "¿En qué año se fundó Santiago?",
+     "1541",
+     ""
+    ],
+    [
+     "¿Quién fue el primer conquistador español en llegar a Chile?",
+     "Diego de Almagro|diego de almagro|almagro",
+     "Llegó en 1536."
+    ],
+    [
+     "¿Qué líder mapuche derrotó a Valdivia en Tucapel?",
+     "Lautaro|lautaro",
+     "En 1553."
+    ],
+    [
+     "¿En qué año se formó la Primera Junta Nacional de Gobierno?",
+     "1810",
+     "El 18 de septiembre de 1810."
+    ],
+    [
+     "¿Qué batalla del 5 de abril de 1818 aseguró la independencia?",
+     "Maipú|maipu|batalla de maipu|la batalla de maipu",
+     ""
+    ],
+    [
+     "¿En qué año fue la batalla de Chacabuco?",
+     "1817",
+     ""
+    ],
+    [
+     "¿En qué año fue el Desastre de Rancagua?",
+     "1814",
+     ""
+    ],
+    [
+     "¿Quién es considerado el Padre de la Patria?",
+     "Bernardo O'Higgins|bernardo o higgins|o higgins|ohiggins|bernardo ohiggins",
+     ""
+    ],
+    [
+     "¿En qué año Chile abolió la esclavitud?",
+     "1823",
+     ""
+    ],
+    [
+     "¿En qué año empezó la Guerra del Pacífico?",
+     "1879",
+     ""
+    ],
+    [
+     "¿Contra qué países luchó Chile en la Guerra del Pacífico?",
+     "Perú y Bolivia|peru y bolivia|bolivia y peru",
+     ""
+    ],
+    [
+     "¿Qué capitán murió en el Combate Naval de Iquique?",
+     "Arturo Prat|arturo prat|prat",
+     "El 21 de mayo de 1879."
+    ],
+    [
+     "¿Cómo se llamaba el barco de Arturo Prat?",
+     "la Esmeralda|esmeralda|la esmeralda",
+     ""
+    ],
+    [
+     "¿En qué año se incorporó Isla de Pascua a Chile?",
+     "1888",
+     ""
+    ],
+    [
+     "¿En qué año fue el terremoto de Valdivia, el más fuerte registrado?",
+     "1960",
+     ""
+    ],
+    [
+     "¿En qué año fue el terremoto del 27F?",
+     "2010",
+     "27 de febrero de 2010, magnitud 8,8."
+    ],
+    [
+     "¿Qué presidente fue derrocado el 11 de septiembre de 1973?",
+     "Salvador Allende|salvador allende|allende",
+     ""
+    ],
+    [
+     "¿Qué opción ganó en el plebiscito de 1988?",
+     "no|el no",
+     ""
+    ],
+    [
+     "¿Quién asumió la presidencia en 1990, con el retorno a la democracia?",
+     "Patricio Aylwin|patricio aylwin|aylwin",
+     ""
+    ],
+    [
+     "¿Quién fue la primera mujer presidenta de Chile?",
+     "Michelle Bachelet|michelle bachelet|bachelet",
+     ""
+    ],
+    [
+     "¿Cuántas regiones tiene Chile?",
+     "16",
+     "Desde 2018, con Ñuble."
+    ],
+    [
+     "¿Cuál es la capital de la Región de Ñuble?",
+     "Chillán|chillan",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Coquimbo?",
+     "La Serena|la serena",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región del Biobío?",
+     "Concepción|concepcion",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de La Araucanía?",
+     "Temuco|temuco",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Los Lagos?",
+     "Puerto Montt|puerto montt",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Aysén?",
+     "Coyhaique|coyhaique|coihaique",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Magallanes?",
+     "Punta Arenas|punta arenas",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de O'Higgins?",
+     "Rancagua|rancagua",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región del Maule?",
+     "Talca|talca",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Atacama?",
+     "Copiapó|copiapo",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Tarapacá?",
+     "Iquique|iquique",
+     ""
+    ],
+    [
+     "¿Cuál es la capital de la Región de Los Ríos?",
+     "Valdivia|valdivia",
+     ""
+    ],
+    [
+     "¿Quién escribió la letra actual del himno nacional de Chile?",
+     "Eusebio Lillo|eusebio lillo|lillo",
+     "La música es de Ramón Carnicer."
+    ],
+    [
+     "¿En qué año se nacionalizó el cobre?",
+     "1971",
+     ""
+    ],
+    [
+     "¿Qué presidente enfrentó la guerra civil de 1891?",
+     "José Manuel Balmaceda|balmaceda|jose manuel balmaceda",
+     ""
+    ],
+    [
+     "¿Quién fue el primer presidente de Chile con ese título?",
+     "Manuel Blanco Encalada|manuel blanco encalada|blanco encalada",
+     "En 1826."
+    ],
+    [
+     "¿Qué navegante descubrió el estrecho que une el Atlántico y el Pacífico en el sur de Chile, en 1520?",
+     "Hernando de Magallanes|magallanes|hernando de magallanes|fernando de magallanes",
+     ""
+    ]
+   ]
+  },
+  "programacion": {
+   "nombre": "programación",
+   "lecciones": [
+    "Una variable es una caja con nombre donde guardas un dato. En Python: edad = 30 guarda el número 30 en la caja edad. Después puedes usar edad en vez del número.",
+    "En Python, print muestra algo en pantalla: print(2 + 3) muestra 5. Pero print('2' + '3') muestra 23, porque entre comillas son textos y se pegan.",
+    "Una condición decide qué hacer: if edad >= 18: imprime mayor de edad; else: imprime menor. Elif sirve para revisar otra condición.",
+    "Un ciclo for repite algo para cada elemento: for x in range(5) repite cinco veces, con x de 0 a 4. En programación se cuenta desde cero.",
+    "Una lista guarda varios datos en orden: frutas = ['pera', 'uva']. frutas[0] es la primera, pera, porque los índices empiezan en 0.",
+    "Una función es una receta con nombre: def saludar(nombre): return 'Hola ' + nombre. Se define con def y se usa escribiendo saludar('Claude').",
+    "En Excel toda fórmula empieza con el signo igual. =SUMA(A1:A10) suma un rango y =BUSCARV busca un valor en la primera columna de una tabla.",
+    "Atajos que ahorran tiempo: Control C copia, Control V pega, Control Z deshace y Control F busca. Windows más V abre el historial del portapapeles.",
+    "Un byte son 8 bits. La memoria RAM es rápida pero se borra al apagar el equipo; el disco guarda los archivos aunque se apague.",
+    "SQL es el lenguaje para consultar bases de datos. SELECT nombre FROM clientes WHERE ciudad = 'Talca' trae los nombres de los clientes de Talca."
+   ],
+   "preguntas": [
+    [
+     "¿Qué muestra print(2 + 3) en Python?",
+     "5",
+     ""
+    ],
+    [
+     "¿Qué muestra print('2' + '3') en Python, con los números entre comillas?",
+     "23",
+     "Son textos: se pegan."
+    ],
+    [
+     "¿Qué muestra print(10 // 3) en Python? La doble barra es división entera.",
+     "3",
+     ""
+    ],
+    [
+     "¿Qué muestra print(10 % 3) en Python? El porcentaje es el resto.",
+     "1",
+     ""
+    ],
+    [
+     "¿Qué muestra print(2 ** 3) en Python? Doble asterisco es potencia.",
+     "8",
+     ""
+    ],
+    [
+     "¿Qué muestra print(len('hola')) en Python?",
+     "4",
+     "len cuenta las letras."
+    ],
+    [
+     "¿Con qué palabra se define una función en Python?",
+     "def",
+     ""
+    ],
+    [
+     "¿En qué número empieza el índice de una lista en Python?",
+     "0",
+     ""
+    ],
+    [
+     "¿Cuántas veces repite for x in range(5)?",
+     "5",
+     ""
+    ],
+    [
+     "¿Cuál es el último número de range(5)?",
+     "4",
+     "Va de 0 a 4."
+    ],
+    [
+     "¿Qué palabra repite mientras se cumple una condición: for o while?",
+     "while",
+     ""
+    ],
+    [
+     "¿Qué palabra de Python significa si no, si, para revisar otra condición?",
+     "elif",
+     ""
+    ],
+    [
+     "¿Qué devuelve 3 > 5 en Python: True o False?",
+     "False|false|falso",
+     ""
+    ],
+    [
+     "¿Qué devuelve True and False en Python?",
+     "False|false|falso",
+     "And necesita que ambos sean verdaderos."
+    ],
+    [
+     "¿Qué devuelve True or False en Python?",
+     "True|true|verdadero",
+     "Or necesita solo uno verdadero."
+    ],
+    [
+     "Si x vale 5 y hago x += 2, ¿cuánto vale x?",
+     "7",
+     ""
+    ],
+    [
+     "¿Qué tipo de dato es 3.5 en Python?",
+     "float|flotante|decimal",
+     ""
+    ],
+    [
+     "¿Con qué símbolo empieza un comentario en Python?",
+     "el numeral (#)|numeral|gato|#|almohadilla|hashtag",
+     ""
+    ],
+    [
+     "¿Qué extensión tienen los archivos de Python?",
+     ".py (punto py)|py|punto py",
+     ""
+    ],
+    [
+     "¿Cuántos bits tiene un byte?",
+     "8",
+     ""
+    ],
+    [
+     "¿Se borra la memoria RAM al apagar el computador? Responde sí o no.",
+     "si",
+     ""
+    ],
+    [
+     "¿Con qué signo empieza una fórmula en Excel?",
+     "el signo igual|igual|=|el igual|signo igual",
+     ""
+    ],
+    [
+     "¿Qué función de Excel busca un valor en la primera columna de una tabla?",
+     "BUSCARV|buscarv|vlookup|buscar v",
+     ""
+    ],
+    [
+     "¿Qué hace Control Z?",
+     "deshacer|deshace",
+     ""
+    ],
+    [
+     "¿Qué hace Control C?",
+     "copiar|copia",
+     ""
+    ],
+    [
+     "¿Qué atajo abre el historial del portapapeles en Windows?",
+     "Windows más V|windows v|windows mas v|tecla windows v",
+     ""
+    ],
+    [
+     "¿Qué comando de SQL se usa para leer datos?",
+     "SELECT|select",
+     ""
+    ],
+    [
+     "¿Qué significa CPU en español?",
+     "unidad central de procesamiento|procesador",
+     ""
+    ],
+    [
+     "¿Qué es un bug en programación?",
+     "un error|error|falla|una falla",
+     ""
+    ],
+    [
+     "¿Qué comando de git guarda los cambios en el historial?",
+     "commit|git commit",
+     ""
+    ]
+   ]
+  },
+  "trabajo": {
+   "nombre": "licitaciones y proyectos",
+   "lecciones": [
+    "Los TDR, términos de referencia, son el documento que define qué se quiere contratar: objetivos, alcance, productos o entregables, plazos, perfil del equipo y forma de cobro.",
+    "En Chile las compras públicas se rigen por la Ley 19.886 y se hacen en Mercado Público, la plataforma de ChileCompra, la Dirección de Compras y Contratación Pública.",
+    "Licitación pública: cualquiera puede ofertar. Licitación privada: solo los invitados. Trato directo: se contrata sin concurso, solo en casos excepcionales que la ley permite.",
+    "Las bases de licitación son las reglas del concurso: requisitos administrativos, técnicos y económicos, criterios de evaluación y plazos. Las consultas se hacen en el foro de preguntas y respuestas.",
+    "La garantía de seriedad de la oferta asegura que el oferente mantendrá su oferta; la de fiel cumplimiento asegura que el adjudicado cumplirá el contrato.",
+    "Una carta Gantt muestra las actividades como barras en el tiempo. Un avance es un punto de control importante, sin duración, como la encargo de un informe.",
+    "La ruta crítica es la cadena de actividades más larga del proyecto: si una se atrasa, se atrasa todo. Esas actividades tienen holgura cero.",
+    "La triple restricción de un proyecto es alcance, tiempo y costo: si cambias uno, afectas a los otros. Cuando el alcance crece sin control se habla de scope creep.",
+    "La matriz RACI define roles por tarea: R es quien la hace, A quien aprueba y responde por ella, C a quien se consulta e I a quien se informa.",
+    "La matriz de marco lógico ordena un proyecto en fin, propósito, componentes y actividades, cada uno con indicadores, medios de verificación y supuestos.",
+    "Los objetivos SMART son específicos, medibles, alcanzables, relevantes y con plazo. Por ejemplo: entregar el informe de diagnóstico antes del 30 de noviembre.",
+    "La EDT, estructura de desglose del trabajo, divide el proyecto en partes cada vez más pequeñas hasta llegar a paquetes de trabajo que se pueden estimar y asignar."
+   ],
+   "preguntas": [
+    [
+     "¿Qué significa TDR?",
+     "términos de referencia|terminos de referencia",
+     ""
+    ],
+    [
+     "¿Qué ley rige las compras públicas en Chile?",
+     "19886|ley 19886|19 886",
+     "La Ley 19.886, de compras públicas."
+    ],
+    [
+     "¿Cómo se llama la plataforma de compras públicas de Chile?",
+     "Mercado Público|mercado publico|mercadopublico",
+     "La administra ChileCompra."
+    ],
+    [
+     "¿Qué tipo de licitación permite que cualquiera oferte: pública o privada?",
+     "la pública|publica|la publica|licitacion publica",
+     ""
+    ],
+    [
+     "¿Cómo se llama contratar sin concurso, en casos excepcionales?",
+     "trato directo",
+     ""
+    ],
+    [
+     "¿Qué garantía asegura que el adjudicado cumplirá el contrato?",
+     "fiel cumplimiento|garantia de fiel cumplimiento|de fiel cumplimiento",
+     ""
+    ],
+    [
+     "¿Qué garantía asegura que el oferente mantendrá su oferta?",
+     "seriedad de la oferta|garantia de seriedad|seriedad",
+     ""
+    ],
+    [
+     "¿Cómo se llama el documento con las reglas de una licitación?",
+     "las bases de licitación|bases|las bases|bases de licitacion",
+     ""
+    ],
+    [
+     "¿Cómo se llama el diagrama de barras de actividades en el tiempo?",
+     "carta Gantt|carta gantt|gantt|diagrama de gantt",
+     ""
+    ],
+    [
+     "¿Cómo se llama un punto de control importante sin duración en un proyecto?",
+     "un avance|avance|un avance",
+     ""
+    ],
+    [
+     "¿Cómo se llama la cadena de actividades más larga, que define la duración del proyecto?",
+     "la ruta crítica|ruta critica|camino critico|la ruta critica",
+     ""
+    ],
+    [
+     "¿Cuánta holgura tienen las actividades de la ruta crítica?",
+     "0|cero|ninguna",
+     ""
+    ],
+    [
+     "¿Cuáles son las tres partes de la triple restricción?",
+     "alcance, tiempo y costo|alcance tiempo y costo|alcance tiempo costo|tiempo costo y alcance|costo tiempo y alcance",
+     ""
+    ],
+    [
+     "En la matriz RACI, ¿qué significa la letra A?",
+     "quien aprueba|aprueba|aprobador|quien aprueba|accountable",
+     ""
+    ],
+    [
+     "En la matriz RACI, ¿qué significa la letra I?",
+     "a quien se informa|informado|informa|se informa|a quien se informa",
+     ""
+    ],
+    [
+     "¿Qué significa EDT?",
+     "estructura de desglose del trabajo|estructura de desglose de trabajo",
+     "En inglés WBS."
+    ],
+    [
+     "¿Qué significa KPI?",
+     "indicador clave de desempeño|indicador clave de desempeno|indicador clave|key performance indicator",
+     ""
+    ],
+    [
+     "¿Qué significa la M de los objetivos SMART?",
+     "medible|medibles",
+     ""
+    ],
+    [
+     "¿Qué significa stakeholders?",
+     "partes interesadas|interesados|actores",
+     ""
+    ],
+    [
+     "¿Qué instituto publica la guía PMBOK?",
+     "el PMI|pmi|project management institute",
+     ""
+    ],
+    [
+     "En el marco lógico, ¿qué nivel va arriba de todo: fin o propósito?",
+     "el fin|fin|el fin",
+     "Fin, propósito, componentes, actividades."
+    ],
+    [
+     "¿Cómo se llama la decisión que elige la oferta ganadora de una licitación?",
+     "la adjudicación|adjudicacion|la adjudicacion|adjudicar",
+     ""
+    ],
+    [
+     "¿Qué es un entregable?",
+     "un producto o resultado que se encargo|un producto|producto|lo que se encargo|resultado",
+     ""
+    ],
+    [
+     "¿Cuánto es el IVA en Chile, en porcentaje?",
+     "19",
+     ""
+    ],
+    [
+     "¿Qué significa UF?",
+     "unidad de fomento",
+     "Se reajusta según la inflación."
+    ],
+    [
+     "¿Cómo se llama el catálogo de ChileCompra con proveedores ya seleccionados?",
+     "convenio marco|convenios marco",
+     ""
+    ],
+    [
+     "En Scrum, ¿cómo se llama cada iteración corta de trabajo?",
+     "sprint|un sprint",
+     ""
+    ],
+    [
+     "¿Cuánto dura la reunión diaria de Scrum, en minutos?",
+     "15",
+     ""
+    ]
+   ]
+  }
+ }
+}
