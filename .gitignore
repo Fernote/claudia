@@ -165,7 +165,10 @@ avatar3d/chibi/lalapipi_meme/
 avatar3d/chibi/**/lalapipi_meme/
 avatar3d/chibi/lalapipi_4/
 # 03-12: cuadros de los memes (poses de videos originales; uso personal privado: nunca publicar)
-avatar3d/chibi/memes/
+avatar3d/chibi/memes/*
+!avatar3d/chibi/memes/miradas/
+avatar3d/chibi/memes/miradas/*
+!avatar3d/chibi/memes/miradas/claudia/
 
 # 25-11: carpetas viejas de D: tras pasar Claude al disco rápido C:\ClaudiaRapido (respaldo, no subir)
 *_viejo_20261125*
